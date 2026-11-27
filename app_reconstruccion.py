@@ -71,17 +71,17 @@ ESTACIONES = {
     "Buga": {
         "archivo": "modelo_cnn_bilstm_v2_Buga.keras",
         "descripcion": "Valle del Cauca",
-        "nse": 0.9785,
+        "nse": 0.34,   # v1.1: NSE sin fuga (día t oculto). El 0.9785 de v1.0 tenía fuga de datos
     },
     "Santander de Quilichao": {
         "archivo": "modelo_cnn_bilstm_v2_Santander.keras",
         "descripcion": "Cauca",
-        "nse": 0.9633,
+        "nse": 0.32,   # v1.1: NSE sin fuga (día t oculto). El 0.9633 de v1.0 tenía fuga de datos
     },
     "Totoro": {
         "archivo": "modelo_cnn_bilstm_v2_Totoro.keras",
         "descripcion": "Cauca",
-        "nse": 0.9621,
+        "nse": 0.54,   # v1.1: NSE sin fuga (día t oculto). El 0.9621 de v1.0 tenía fuga de datos
     },
 }
 
@@ -387,7 +387,9 @@ with st.sidebar:
         info_est = ESTACIONES[estacion]
         st.caption(f":material/location_on: {info_est['descripcion']}")
         if info_est["nse"]:
-            st.caption(f":material/monitoring: NSE = {info_est['nse']}")
+            st.caption(f":material/monitoring: NSE sin fuga = {info_est['nse']}")
+        st.caption(":material/warning: Modelo v2. El método final validado (v4.2 + ensamble) "
+                   "está en la carpeta dl_v4_2 del repositorio.")
 
     st.divider()
     st.markdown("**3. Parámetros**")
@@ -526,7 +528,7 @@ datos faltantes en series de caudal diario.
     with col_right:
         st.markdown("#### Modelos disponibles")
         for nombre, info in ESTACIONES.items():
-            nse_txt = f"NSE = {info['nse']}" if info["nse"] else "NSE pendiente"
+            nse_txt = f"NSE sin fuga = {info['nse']}" if info["nse"] else "NSE pendiente"
             st.markdown(
                 f"**{nombre}**  \n"
                 f":material/location_on: {info['descripcion']} | {nse_txt}"
@@ -634,8 +636,13 @@ se rellena con el promedio histórico del día del año.
 
 Cada día dentro de un gap se predice **independientemente** usando su contexto
 climático real — no es una predicción encadenada donde el error se acumula.
-Por eso el modelo puede reconstruir gaps de hasta {umbral_gap} días consecutivos
-manteniendo una precisión alta (NSE > 0.96 en las estaciones del proyecto).
+Así el modelo puede reconstruir gaps de hasta {umbral_gap} días consecutivos.
+
+**Nota (v1.1-tesis):** la versión v1.0 reportaba NSE > 0.96, pero esa cifra tenía
+fuga de datos: la ventana de entrada incluía el caudal real del día evaluado.
+Ocultando ese valor, el NSE de estos modelos v2 es 0.32–0.54. El método final
+corregido y validado (red v4.2 + ensamble con árboles) está en la carpeta
+`dl_v4_2` del repositorio.
 
 Los gaps mayores al umbral configurado quedan sin reconstruir por precaución.
 """
@@ -955,7 +962,8 @@ with tab_reconstruccion:
                 st.success(
                     f"Modelo entrenado — Mejor época: {best_epoch} | "
                     f"val_loss: {best_val_loss:.6f} | "
-                    f"**NSE (validación): {nse_val:.4f}**"
+                    f"**NSE (validación): {nse_val:.4f}** — optimista: la ventana incluye el "
+                    f"caudal del día evaluado (ver nota en «Cómo funciona»)"
                 )
 
                 st.session_state["model"] = model

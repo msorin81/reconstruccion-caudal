@@ -10,25 +10,25 @@ Repositorio de soporte del trabajo de maestría sobre reconstrucción de series 
 
 Contiene los datos de entrada, los cuadernos de Python con todo el proceso (comparación de modelos de árboles, modelos de aprendizaje profundo, validación y reconstrucción), las series finales reconstruidas, los modelos entrenados y una aplicación web interactiva para aplicar los modelos CNN-BiLSTM a nuevos datos.
 
-![Series de caudal reconstruidas con CNN-BiLSTM para las tres estaciones](docs/banner_series_reconstruidas.png)
+![Series de caudal reconstruidas con el modelo final para las tres estaciones](docs/banner_series_reconstruidas.png)
+
+> **Versión v1.1-tesis (27 de noviembre de 2026).** Los resultados de deep learning de la versión v1.0 (NSE 0,93–0,99) tenían **fuga de datos**: la ventana de entrada incluía el caudal real del día que se debía reconstruir. Esta versión corrige la metodología (v3 → v4.2), compara todos los métodos con el mismo protocolo y publica las series reconstruidas con el modelo final. El flujo corregido, los resultados y la documentación están en [`dl_v4_2/`](dl_v4_2/). La versión v1.0 se conserva en la etiqueta `v1.0-tesis`.
 
 ## Resultados principales
 
-El modelo **CNN-BiLSTM** fue seleccionado para la reconstrucción final tras comparar siete modelos (cuatro ML tradicionales y tres DL) en cada estación. La tabla muestra el NSE medio sobre 20 máscaras aleatorias con 15 % de datos faltantes. Para los modelos DL corresponde al Experimento 1 (vacíos aleatorios) con la división entrenamiento/validación 90/10, la misma del modelo final:
+El modelo final es un **ensamble híbrido** de la red recurrente v4.2 (relleno amortiguado + corrección con BiLSTM o CNN-BiLSTM) y el método de árboles sin fuga (IterativeImputer + XGBoost). Fue el mejor método en las tres estaciones con el mismo protocolo de evaluación: validación cruzada de 10 particiones, ocultando días al azar en toda la serie, como en el cuaderno de árboles.
 
-| Modelo | Tipo | Buga | Santander | Totoró |
-|--------|------|-----:|----------:|-------:|
-| MissForest (RF) | ML | 0.54 | 0.65 | 0.76 |
-| XGBoost | ML | 0.56 | 0.69 | 0.78 |
-| CatBoost | ML | 0.55 | 0.68 | 0.79 |
-| LightGBM | ML | 0.56 | 0.68 | 0.78 |
-| LSTM | DL | 0.84 | 0.93 | 0.97 |
-| BiLSTM | DL | 0.84 | 0.94 | 0.95 |
-| **CNN-BiLSTM** | **DL** | **0.99** | **0.99** | **0.97** |
+NSE con todos los días (E1 = días sueltos, E2 = vacíos de hasta 3 días, E3 = vacíos de hasta 100 días):
 
-Los resultados completos por porcentaje de vacíos, división y experimento están en las salidas de los cuadernos `01_ml_comparacion_*` y `02_dl_reconstruccion_*`.
+| Estación | Modelo final | NSE E1 | NSE E2 | NSE E3 | NSE medio | Red sola | Árboles sin fuga |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Buga | Ensamble 50/50 (BiLSTM + árboles) | 0.49 | 0.48 | 0.26 | **0.41** | 0.33 | 0.33 |
+| Santander de Quilichao | Ensamble 50/50 (CNN-BiLSTM + árboles) | 0.66 | 0.60 | 0.10 | **0.45** | 0.40 | 0.34 |
+| Totoró | Ensamble selección por distancia (CNN-BiLSTM + árboles) | 0.77 | 0.71 | 0.32 | **0.60** | 0.59 | 0.52 |
 
-Los modelos ML usan 31 features de ingeniería por fila (lags, leads, interacciones, codificación cíclica) dentro de `IterativeImputer`, optimizados con `RandomizedSearchCV`. Los modelos DL reciben una ventana de 23 días con 10 variables.
+El desempeño depende del periodo y de la calidad del registro: en 2016–2018 el modelo final de Buga alcanza NSE 0.75 en días sueltos; excluyendo picos aislados de un día (criterio fijado de antemano), Santander alcanza 0.75 y Totoró 0.79. En vacíos largos el desempeño es bajo en todas las estaciones. Las tablas completas están en [`dl_v4_2/resultados/tabla_resultados_finales.xlsx`](dl_v4_2/resultados/tabla_resultados_finales.xlsx) y la explicación en [`dl_v4_2/documentacion/`](dl_v4_2/documentacion/).
+
+Los cuadernos de árboles (`01_ml_comparacion_*`) siguen siendo válidos: evalúan días sueltos, donde su NSE es 0.54–0.79. Los modelos ML usan 31 features de ingeniería por fila (lags, leads, interacciones, codificación cíclica) dentro de `IterativeImputer`, optimizados con `RandomizedSearchCV`.
 
 ## Series reconstruidas y datasets
 
@@ -37,21 +37,22 @@ Los archivos de [`datos/reconstruidos/`](datos/reconstruidos/) contienen:
 - **`*_caudal_reconstruido.csv`** — Solo caudal y fuente (3 columnas)
 - **`*_dataset_completo.csv`** — Variables climáticas normalizadas + caudal reconstruido (12 columnas), listos para modelado hidrológico (HEC-HMS, SWAT, etc.)
 
-| Estación | Periodo | Días | Observados | Reconstruidos | Sin reconstruir (vacío > 100d) | Dataset completo |
-|---|---|---:|---:|---:|---:|---|
-| Buga | 2010–2025 | 5 833 | 3 100 | 115 | 2 618 | [Buga_dataset_completo.csv](datos/reconstruidos/Buga_dataset_completo.csv) |
-| Santander de Quilichao | 2010–2021 | 4 364 | 2 724 | 230 | 1 410 | [Santander_dataset_completo.csv](datos/reconstruidos/Santander_dataset_completo.csv) |
-| Totoró | 2005–2015 | 3 510 | 3 077 | 68 | 365 | [Totoro_dataset_completo.csv](datos/reconstruidos/Totoro_dataset_completo.csv) |
+| Estación | Periodo | Días | Observados | Reconstruidos | Umbral | Sin reconstruir | Dataset completo |
+|---|---|---:|---:|---:|---:|---:|---|
+| Buga | 2010–2025 | 5 844 | 3 100 | 126 | 100 d | 2 618 | [Buga_dataset_completo.csv](datos/reconstruidos/Buga_dataset_completo.csv) |
+| Santander de Quilichao | 2010–2021 | 4 383 | 2 724 | 5 | 30 d | 1 654 | [Santander_dataset_completo.csv](datos/reconstruidos/Santander_dataset_completo.csv) |
+| Totoró | 2005–2015 | 3 701 | 3 077 | 256 | 100 d | 368 | [Totoro_dataset_completo.csv](datos/reconstruidos/Totoro_dataset_completo.csv) |
 
-Solo se reconstruyen los vacíos de 100 días consecutivos o menos. Los vacíos más largos se dejan sin valor porque el modelo no tiene suficiente información observada alrededor para estimarlos con confiabilidad.
+Se reconstruyen solo los vacíos **internos** (con caudal observado antes y después) de hasta el umbral de cada estación. En Santander el umbral es de 30 días porque en vacíos largos ningún método superó un NSE de 0,1. La serie usa un calendario diario continuo: los días que la limpieza original había eliminado aparecen como días sin caudal y sin variables climáticas. La columna `Fuente` indica, para cada día no reconstruido, el motivo.
 
 La descripción de cada columna está en el [diccionario de datos](datos/diccionario_datos.md).
 
 ## Estructura
 
 ```
-├── app_reconstruccion.py         Aplicación Streamlit para reconstruir caudal
-├── modelos/                      Modelos CNN-BiLSTM finales (.keras)
+├── dl_v4_2/                      ★ Flujo DL corregido (v4.2 + ensamble), resultados finales y documentación
+├── app_reconstruccion.py         Aplicación Streamlit para reconstruir caudal (usa los modelos v2)
+├── modelos/                      Modelos CNN-BiLSTM v2 de la v1.0 (usados por la aplicación)
 ├── datos/
 │   ├── entrada/                  Variables climáticas (Cenicaña) y caudal observado (IDEAM)
 │   ├── reconstruidos/
@@ -60,7 +61,7 @@ La descripción de cada columna está en el [diccionario de datos](datos/diccion
 │   └── diccionario_datos.md
 ├── notebooks/
 │   ├── 01_ml_comparacion_*.ipynb        Comparación de modelos ML (RF, XGBoost, CatBoost, LightGBM)
-│   └── 02_dl_reconstruccion_*.ipynb     Modelos DL: LSTM, BiLSTM y CNN-BiLSTM
+│   └── 02_dl_reconstruccion_*.ipynb     Modelos DL v2 (histórico: tienen fuga de datos; ver dl_v4_2)
 └── resultados/
     ├── hiperparametros/
     │   ├── mejores_hp_dl.json           Hiperparámetros DL (Hyperband)
@@ -81,7 +82,9 @@ Las tres arquitecturas reciben una ventana de 23 días (15 previos, el día a es
 | BiLSTM_v2 | BiLSTM(64) → Dropout → BiLSTM(32) → Dropout → Dense(32) → Dense(1) | 81 729 |
 | CNN_BiLSTM_v2 | Conv1D(32, k=7) → Dropout → BiLSTM(64) → Dropout → BiLSTM(32) → Dropout → Dense(16) → Dense(1) | 94 209 |
 
-Hiperparámetros elegidos con Hyperband ([`mejores_hp_dl.json`](resultados/hiperparametros/mejores_hp_dl.json)): dropout 0,1, Adam con tasa de aprendizaje 0,001, pérdida MSE. El modelo usado para la reconstrucción final es **CNN_BiLSTM_v2**.
+Hiperparámetros elegidos con Hyperband ([`mejores_hp_dl.json`](resultados/hiperparametros/mejores_hp_dl.json)): dropout 0,1, Adam con tasa de aprendizaje 0,001, pérdida MSE.
+
+En la versión v4.2 (carpeta [`dl_v4_2/`](dl_v4_2/)) las mismas arquitecturas reciben 15 canales: el caudal del día a reconstruir nunca entra en su ventana, los días ocultos se rellenan con la climatología más la anomalía amortiguada de los extremos del vacío, y se agregan un canal de máscara, la lluvia antecedente (P_7d, P_30d) y la distancia al dato observado más cercano. La red predice la corrección sobre ese relleno. La arquitectura de cada estación se eligió con un criterio fijado de antemano: **BiLSTM** en Buga y **CNN-BiLSTM** en Santander y Totoró.
 
 ## Modelos de machine learning tradicional
 
@@ -105,6 +108,8 @@ La aplicación permite cargar un archivo con variables climáticas diarias y obt
 **[Abrir aplicación](https://reconstruccion-caudal-adbxyjguvpmeuknxtwh8q9.streamlit.app/)**
 
 El código fuente es [`app_reconstruccion.py`](app_reconstruccion.py) y los modelos que usa están en [`modelos/`](modelos/).
+
+**Nota:** la aplicación todavía usa el método v2. Desde la versión v1.1 muestra el NSE sin fuga de sus modelos (0,32–0,54) y advierte que su NSE de validación es optimista. El método final validado está en [`dl_v4_2/`](dl_v4_2/).
 
 ## Video explicativo
 
@@ -131,7 +136,9 @@ cd notebooks
 jupyter notebook
 ```
 
-Los cuadernos leen los datos desde `../datos/entrada/` y los modelos desde `../modelos/`, por lo que deben abrirse desde la carpeta `notebooks/`. Los cuadernos `02_dl_*` cargan el modelo final guardado; para reentrenarlo, cambie `FORCE_RETRAIN = True`.
+Los cuadernos leen los datos desde `../datos/entrada/` y los modelos desde `../modelos/`, por lo que deben abrirse desde la carpeta `notebooks/`. Los cuadernos `02_dl_*` cargan el modelo guardado; para reentrenarlo, cambie `FORCE_RETRAIN = True`.
+
+**Flujo corregido (v4.2 + ensamble):** ver [`dl_v4_2/README_DL_v4_2.md`](dl_v4_2/README_DL_v4_2.md) para el orden de ejecución (notebook v4.2 → validación cruzada → reconstrucción final → consolidación).
 
 ## Citar
 

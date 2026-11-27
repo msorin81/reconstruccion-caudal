@@ -50,8 +50,13 @@ Valores posibles de `Fuente`:
 | Valor | Significado |
 |---|---|
 | `Observado` | Caudal medido por el IDEAM, sin modificar |
-| `Reconstruido (CNN_BiLSTM_v2)` | Caudal estimado por el modelo CNN-BiLSTM en un vacío de 100 días o menos |
-| `No reconstruido (gap >100d)` | Día dentro de un vacío de más de 100 días consecutivos; `Caudal_m3s` queda vacío |
+| `Reconstruido (Ensamble: promedio simple)` | Caudal estimado por el modelo final (50 % red v4.2 + 50 % árboles) en Buga y Santander |
+| `Reconstruido (Ensamble: selección por distancia)` | Caudal estimado por el modelo final en Totoró (árboles si el día tiene un observado a 1 día; red v4.2 si no) |
+| `No reconstruido (más largo que N días)` | Día dentro de un vacío más largo que el umbral de la estación (Buga y Totoró 100 días, Santander 30 días); `Caudal_m3s` queda vacío |
+| `No reconstruido (vacío al inicio/final de la serie)` | Vacío sin caudal observado antes o después (por ejemplo, Buga después de octubre de 2018); no se extrapola |
+| `No reconstruido (sin ventana completa)` | Día del vacío demasiado cerca del borde de la serie para formar la ventana de 23 días |
+
+Desde la versión v1.1 las series usan un calendario diario continuo: los días que la limpieza original había eliminado aparecen con caudal vacío y, en los datasets completos, sin variables climáticas. Las predicciones de cada método y la dispersión entre la red y los árboles (indicador de incertidumbre) están en `dl_v4_2/resultados/*_caudal_reconstruccion_final.xlsx`.
 
 ## Datasets completos (`datos/reconstruidos/*_dataset_completo.csv`)
 
