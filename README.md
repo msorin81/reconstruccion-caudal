@@ -8,11 +8,13 @@
 
 Repositorio de soporte del trabajo de maestría sobre reconstrucción de series de caudal diario en tres estaciones del suroccidente colombiano: **Buga** (Valle del Cauca), **Santander de Quilichao** y **Totoró** (Cauca).
 
-Contiene los datos de entrada, los cuadernos de Python con todo el proceso (comparación de modelos de árboles, modelos de aprendizaje profundo, validación y reconstrucción), las series finales reconstruidas, los modelos entrenados y una aplicación web interactiva para aplicar los modelos CNN-BiLSTM a nuevos datos.
+Contiene los datos de entrada, los cuadernos de Python con todo el proceso (comparación de modelos de árboles, modelos de aprendizaje profundo, validación y reconstrucción), las series finales reconstruidas, los modelos entrenados y una aplicación web interactiva que aplica el modelo final (red recurrente v4.2 + árboles, sin fuga de datos) a nuevos datos.
 
 ![Series de caudal reconstruidas con el modelo final para las tres estaciones](docs/banner_series_reconstruidas.png)
 
 > **Versión v1.1-tesis (27 de noviembre de 2026).** Los resultados de deep learning de la versión v1.0 (NSE 0,93–0,99) tenían **fuga de datos**: la ventana de entrada incluía el caudal real del día que se debía reconstruir. Esta versión corrige la metodología (v3 → v4.2), compara todos los métodos con el mismo protocolo y publica las series reconstruidas con el modelo final. El flujo corregido, los resultados y la documentación están en [`dl_v4_2/`](dl_v4_2/). La versión v1.0 se conserva en la etiqueta `v1.0-tesis`.
+>
+> **Versión v1.2-tesis.** La aplicación web usa ahora el modelo final sin fuga, y en Totoró se restauraron 502 días con caudal medido que la limpieza original de los cuadernos había descartado (los días reconstruidos pasan de 256 a 73; las métricas de validación no cambian).
 
 ## Resultados principales
 
@@ -41,7 +43,7 @@ Los archivos de [`datos/reconstruidos/`](datos/reconstruidos/) contienen:
 |---|---|---:|---:|---:|---:|---:|---|
 | Buga | 2010–2025 | 5 844 | 3 100 | 126 | 100 d | 2 618 | [Buga_dataset_completo.csv](datos/reconstruidos/Buga_dataset_completo.csv) |
 | Santander de Quilichao | 2010–2021 | 4 383 | 2 724 | 5 | 30 d | 1 654 | [Santander_dataset_completo.csv](datos/reconstruidos/Santander_dataset_completo.csv) |
-| Totoró | 2005–2015 | 3 701 | 3 077 | 256 | 100 d | 368 | [Totoro_dataset_completo.csv](datos/reconstruidos/Totoro_dataset_completo.csv) |
+| Totoró | 2005–2015 | 4 017 | 3 579 | 73 | 100 d | 365 | [Totoro_dataset_completo.csv](datos/reconstruidos/Totoro_dataset_completo.csv) |
 
 Se reconstruyen solo los vacíos **internos** (con caudal observado antes y después) de hasta el umbral de cada estación. En Santander el umbral es de 30 días porque en vacíos largos ningún método superó un NSE de 0,1. La serie usa un calendario diario continuo: los días que la limpieza original había eliminado aparecen como días sin caudal y sin variables climáticas. La columna `Fuente` indica, para cada día no reconstruido, el motivo.
 
@@ -51,8 +53,9 @@ La descripción de cada columna está en el [diccionario de datos](datos/diccion
 
 ```
 ├── dl_v4_2/                      ★ Flujo DL corregido (v4.2 + ensamble), resultados finales y documentación
-├── app_reconstruccion.py         Aplicación Streamlit para reconstruir caudal (usa los modelos v2)
-├── modelos/                      Modelos CNN-BiLSTM v2 de la v1.0 (usados por la aplicación)
+├── app_reconstruccion.py         Aplicación Streamlit (modelo final v4.2 + árboles, sin fuga)
+├── metodo_v42.py                 Método final usado por la aplicación (mismo de dl_v4_2)
+├── modelos/                      Modelos finales v4.2 y sus escaladores (usados por la aplicación); modelos v2 de la v1.0
 ├── datos/
 │   ├── entrada/                  Variables climáticas (Cenicaña) y caudal observado (IDEAM)
 │   ├── reconstruidos/
@@ -103,13 +106,13 @@ Hiperparámetros optimizados con `RandomizedSearchCV(n_iter=15)` × `TimeSeriesS
 
 ## Aplicación web
 
-La aplicación permite cargar un archivo con variables climáticas diarias y obtener la serie de caudal reconstruida usando los modelos CNN-BiLSTM entrenados. Está desplegada en Streamlit Cloud:
+La aplicación permite cargar un archivo con variables climáticas diarias y obtener la serie de caudal reconstruida con el modelo final: la red recurrente v4.2 de cada estación (BiLSTM en Buga, CNN-BiLSTM en Santander y Totoró) en ensamble con el método de árboles. Está desplegada en Streamlit Cloud:
 
 **[Abrir aplicación](https://reconstruccion-caudal-adbxyjguvpmeuknxtwh8q9.streamlit.app/)**
 
 El código fuente es [`app_reconstruccion.py`](app_reconstruccion.py) y los modelos que usa están en [`modelos/`](modelos/).
 
-**Nota:** la aplicación todavía usa el método v2. Desde la versión v1.1 muestra el NSE sin fuga de sus modelos (0,32–0,54) y advierte que su NSE de validación es optimista. El método final validado está en [`dl_v4_2/`](dl_v4_2/).
+Con el **modelo preentrenado**, la aplicación reproduce la reconstrucción de la tesis y muestra el NSE validado sin fuga de cada estación (días aislados: Buga 0,49, Santander 0,66, Totoró 0,77; mejor resultado válido: 0,75, 0,75 y 0,79 con su condición). Al **entrenar un modelo nuevo**, oculta alrededor del 10 % de los días observados y reporta el NSE, el KGE y el MAE de la red, de los árboles y del ensamble sobre esos días. En ambos casos verifica que la entrada de cada día no dependa de su propio caudal.
 
 ## Video explicativo
 

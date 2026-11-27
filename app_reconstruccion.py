@@ -1,89 +1,86 @@
 r"""
-Herramienta de reconstrucción de series de caudal diario
-usando el modelo CNN-BiLSTM v2.
+Herramienta de reconstrucción de series de caudal diario.
+
+Usa el modelo final del trabajo de grado (versión v1.2): red recurrente v4.2 sin fuga de datos
+(relleno amortiguado + corrección con BiLSTM o CNN-BiLSTM) en ensamble con el método de árboles
+(IterativeImputer + XGBoost). El método está en metodo_v42.py y es el mismo de la carpeta dl_v4_2.
 
 Ejecutar localmente:
     streamlit run app_reconstruccion.py
 """
 
 import io
+import json
 import os
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from sklearn.preprocessing import MinMaxScaler
 
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 
 import tensorflow as tf
-from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
-from tensorflow.keras.layers import (
-    Bidirectional,
-    Conv1D,
-    Dense,
-    Dropout,
-    Input,
-    LSTM,
-)
-from tensorflow.keras.models import Model
-from tensorflow.keras.optimizers import Adam
+
+import metodo_v42 as M
 
 # ── Constantes del modelo ────────────────────────────────────────────────────
 
-WINDOW = 15
-HORIZON = 7
-TOTAL_LEN = WINDOW + HORIZON + 1
+WINDOW = M.WINDOW
+HORIZON = M.HORIZON
+TOTAL_LEN = M.TOTAL_LEN
+FEATURES_V2 = M.FEATURES
+TARGET_STD = M.TARGET
 
-HP_CNN_BILSTM = {
-    "units": 64,
-    "dropout": 0.1,
-    "filters": 32,
-    "kernel_size": 7,
-    "dense_units": 16,
-    "learning_rate": 0.001,
-}
-
-FEATURES_V2 = [
-    "Q_log_input",
-    "prcptcion",
-    "tmp_mdia",
-    "hmd_rel_mdia",
-    "evp_clclada",
-    "rdcion_slar",
-    "mes_sin",
-    "mes_cos",
-    "dia_sin",
-    "dia_cos",
-]
-
-TARGET_STD = "Caudal (m^3/s)"
-
-COLUMNAS_CLIMA = ["prcptcion", "tmp_mdia", "hmd_rel_mdia", "evp_clclada", "rdcion_slar"]
-
-COLUMNAS_IMPUTAR = ["tmp_minnma", "tmp_minma", "tmp_mdia", "hmd_rel_mdia"]
+COLUMNAS_CLIMA = M.CLIMA
 
 MODELOS_DIR = os.path.join(os.path.dirname(__file__), "modelos")
 
+_HP_XGB_BUGA = dict(subsample=0.7, reg_lambda=5, reg_alpha=0.5, n_estimators=100, max_depth=4,
+                    learning_rate=0.05, colsample_bytree=1.0)
+_HP_XGB_CAUCA = dict(subsample=0.8, reg_lambda=2, reg_alpha=0.1, n_estimators=200, max_depth=4,
+                     learning_rate=0.05, colsample_bytree=0.8)
+
+# Métricas validadas sin fuga (validación cruzada de 10 particiones, días aislados).
+# "nse" = resultado oficial con todos los días; "nse_mejor" = mejor resultado válido, con su condición.
 ESTACIONES = {
     "Buga": {
-        "archivo": "modelo_cnn_bilstm_v2_Buga.keras",
+        "archivo": "modelo_final_BiLSTM_v2_Buga.keras",
+        "escaladores": "escaladores_Buga.json",
+        "arquitectura": "BiLSTM",
+        "metodo": "promedio",
+        "hp_xgb": _HP_XGB_BUGA,
+        "umbral": 100,
         "descripcion": "Valle del Cauca",
-        "nse": 0.34,   # v1.1: NSE sin fuga (día t oculto). El 0.9785 de v1.0 tenía fuga de datos
+        "nse": "0,49",
+        "nse_mejor": "0,75 en 2016–2018",
     },
     "Santander de Quilichao": {
-        "archivo": "modelo_cnn_bilstm_v2_Santander.keras",
+        "archivo": "modelo_final_CNN_BiLSTM_v2_Santander.keras",
+        "escaladores": "escaladores_Santander.json",
+        "arquitectura": "CNN-BiLSTM",
+        "metodo": "promedio",
+        "hp_xgb": _HP_XGB_CAUCA,
+        "umbral": 30,
         "descripcion": "Cauca",
-        "nse": 0.32,   # v1.1: NSE sin fuga (día t oculto). El 0.9633 de v1.0 tenía fuga de datos
+        "nse": "0,66",
+        "nse_mejor": "0,75 sin picos aislados",
     },
-    "Totoro": {
-        "archivo": "modelo_cnn_bilstm_v2_Totoro.keras",
+    "Totoró": {
+        "archivo": "modelo_final_CNN_BiLSTM_v2_Totoro.keras",
+        "escaladores": "escaladores_Totoro.json",
+        "arquitectura": "CNN-BiLSTM",
+        "metodo": "distancia",
+        "hp_xgb": _HP_XGB_CAUCA,
+        "umbral": 100,
         "descripcion": "Cauca",
-        "nse": 0.54,   # v1.1: NSE sin fuga (día t oculto). El 0.9621 de v1.0 tenía fuga de datos
+        "nse": "0,77",
+        "nse_mejor": "0,79 sin picos aislados",
     },
 }
+NOMBRE_METODO = {"promedio": "ensamble 50 % red + 50 % árboles",
+                 "distancia": "ensamble por distancia al dato observado"}
 
 # ── Paleta de colores ────────────────────────────────────────────────────────
 
@@ -215,68 +212,6 @@ def imputar_promedio_historico(df: pd.DataFrame, columna: str) -> pd.DataFrame:
     return df.drop(columns=["ph"])
 
 
-def preparar_features(df_model: pd.DataFrame) -> pd.DataFrame:
-    df_model["mes_sin"] = np.sin(2 * np.pi * df_model.index.month / 12)
-    df_model["mes_cos"] = np.cos(2 * np.pi * df_model.index.month / 12)
-    df_model["dia_sin"] = np.sin(2 * np.pi * df_model.index.dayofyear / 365)
-    df_model["dia_cos"] = np.cos(2 * np.pi * df_model.index.dayofyear / 365)
-
-    df_model["Q_log_input"] = np.log1p(df_model[TARGET_STD])
-    df_model["Q_log_hist"] = df_model.groupby(df_model.index.dayofyear)[
-        "Q_log_input"
-    ].transform(lambda x: x.shift().expanding().mean())
-    df_model["Q_log_input"] = df_model["Q_log_input"].fillna(df_model["Q_log_hist"])
-    df_model = df_model.drop(columns=["Q_log_hist"])
-    return df_model
-
-
-def construir_secuencias(
-    df, features, target, window, horizon, scaler_X=None, scaler_y=None, fit=False
-):
-    arr = df[features].values.astype(np.float32)
-    caudal = df[target].values.astype(np.float64)
-    fechas = df.index
-
-    if fit:
-        scaler_X = MinMaxScaler(feature_range=(0, 1))
-        scaler_y = MinMaxScaler(feature_range=(0, 1))
-        scaler_X.fit(arr)
-        mask_obs = ~np.isnan(caudal)
-        scaler_y.fit(np.log1p(caudal[mask_obs]).reshape(-1, 1))
-
-    arr_sc = scaler_X.transform(arr)
-    total_len = window + horizon + 1
-    X_list, y_list, idx_list = [], [], []
-
-    for i in range(window, len(df) - horizon):
-        if np.isnan(caudal[i]):
-            continue
-        seq = arr_sc[i - window : i + horizon + 1]
-        if seq.shape[0] != total_len:
-            continue
-        X_list.append(seq)
-        y_list.append(scaler_y.transform([[np.log1p(caudal[i])]])[0, 0])
-        idx_list.append(fechas[i])
-
-    return (
-        np.array(X_list, dtype=np.float32),
-        np.array(y_list, dtype=np.float32),
-        idx_list,
-        scaler_X,
-        scaler_y,
-    )
-
-
-def build_cnn_bilstm_v2(input_shape, hp):
-    inp = Input(shape=input_shape)
-    x = Conv1D(hp["filters"], hp["kernel_size"], activation="relu", padding="same")(inp)
-    x = Bidirectional(LSTM(hp["units"], return_sequences=False, dropout=hp["dropout"]))(x)
-    x = Dropout(hp["dropout"])(x)
-    x = Dense(hp["dense_units"], activation="relu")(x)
-    out = Dense(1)(x)
-    return Model(inp, out, name="CNN_BiLSTM_v2")
-
-
 def calcular_nse(obs, pred):
     """Nash-Sutcliffe Efficiency en escala original (m³/s)."""
     mean_obs = np.mean(obs)
@@ -287,68 +222,22 @@ def calcular_nse(obs, pred):
     return 1 - ss_res / ss_tot
 
 
-def get_callbacks():
-    return [
-        EarlyStopping(
-            monitor="val_loss", patience=25, restore_best_weights=True, verbose=0
-        ),
-        ReduceLROnPlateau(
-            monitor="val_loss", factor=0.5, patience=12, min_lr=1e-6, verbose=0
-        ),
-    ]
-
-
+@st.cache_resource(show_spinner=False)
 def cargar_modelo_preentrenado(estacion):
+    """Modelo final de la estación y sus escaladores (exportados del entrenamiento final)."""
     info = ESTACIONES[estacion]
     path = os.path.join(MODELOS_DIR, info["archivo"])
-    if not os.path.exists(path):
-        return None
-    return tf.keras.models.load_model(path)
+    path_esc = os.path.join(MODELOS_DIR, info["escaladores"])
+    if not (os.path.exists(path) and os.path.exists(path_esc)):
+        return None, None
+    with open(path_esc, encoding="utf-8") as f:
+        esc = {k: np.array(v) for k, v in json.load(f).items() if k.startswith(("sx_", "sp_", "sr_"))}
+    return tf.keras.models.load_model(path), esc
 
 
-def reconstruir_gaps(model, df_full, scaler_X, scaler_y, umbral_gap=100):
-    serie_caudal = df_full[TARGET_STD]
-
-    gap_groups = serie_caudal.isna().ne(serie_caudal.isna().shift()).cumsum()
-    gap_lengths = serie_caudal.isna().groupby(gap_groups).transform("sum")
-    mask_rec = serie_caudal.isna() & (gap_lengths <= umbral_gap)
-
-    arr_sc = scaler_X.transform(df_full[FEATURES_V2].values.astype(np.float32))
-    pred_seqs, pred_fechas = [], []
-
-    for i in range(WINDOW, len(df_full) - HORIZON):
-        fecha = df_full.index[i]
-        if not mask_rec.iloc[i]:
-            continue
-        seq = arr_sc[i - WINDOW : i + HORIZON + 1]
-        if seq.shape[0] == TOTAL_LEN:
-            pred_seqs.append(seq)
-            pred_fechas.append(fecha)
-
-    Q_rec = serie_caudal.values.copy().astype(float)
-    fuente = np.array(["Observado"] * len(df_full), dtype=object)
-
-    if pred_seqs:
-        y_sc = model.predict(
-            np.array(pred_seqs, dtype=np.float32), verbose=0
-        ).flatten()
-        y_m3s = np.maximum(
-            np.expm1(scaler_y.inverse_transform(y_sc.reshape(-1, 1)).flatten()), 0
-        )
-        for fecha, val in zip(pred_fechas, y_m3s):
-            idx = df_full.index.get_loc(fecha)
-            Q_rec[idx] = val
-            fuente[idx] = "Reconstruido"
-
-    for i in range(len(df_full)):
-        if serie_caudal.isna().iloc[i] and fuente[i] == "Observado":
-            fuente[i] = f"No reconstruido (gap >{umbral_gap}d)"
-
-    df_final = pd.DataFrame(
-        {"Fecha": df_full.index, "Caudal_m3s": Q_rec, "Fuente": fuente}
-    )
-    df_final.set_index("Fecha", inplace=True)
-    return df_final
+def tabla_metricas(filas):
+    df = pd.DataFrame(filas).set_index("Método")
+    return df.style.format({"NSE": "{:.3f}", "KGE": "{:.3f}", "MAE (m³/s)": "{:.3f}", "Días": "{:,.0f}"})
 
 
 # ── Sidebar ──────────────────────────────────────────────────────────────────
@@ -359,7 +248,7 @@ with st.sidebar:
         width=48,
     )
     st.markdown("### Reconstrucción de Caudal")
-    st.caption("CNN-BiLSTM v2 | Proyecto de Maestría")
+    st.caption("Red v4.2 + árboles, sin fuga | Proyecto de Maestría")
     st.divider()
 
     st.markdown("**1. Cargar datos**")
@@ -378,6 +267,7 @@ with st.sidebar:
         label_visibility="collapsed",
     )
 
+    umbral_defecto = 100
     if modelo_opcion == "Modelo preentrenado":
         estacion = st.selectbox(
             "Estación hidrológica",
@@ -385,11 +275,11 @@ with st.sidebar:
             label_visibility="collapsed",
         )
         info_est = ESTACIONES[estacion]
+        umbral_defecto = info_est["umbral"]
         st.caption(f":material/location_on: {info_est['descripcion']}")
-        if info_est["nse"]:
-            st.caption(f":material/monitoring: NSE sin fuga = {info_est['nse']}")
-        st.caption(":material/warning: Modelo v2. El método final validado (v4.2 + ensamble) "
-                   "está en la carpeta dl_v4_2 del repositorio.")
+        st.caption(f":material/neurology: {info_est['arquitectura']} v4.2 · {NOMBRE_METODO[info_est['metodo']]}")
+        st.caption(f":material/monitoring: NSE días aislados: {info_est['nse']} "
+                   f"(mejor: {info_est['nse_mejor']})")
 
     st.divider()
     st.markdown("**3. Parámetros**")
@@ -398,18 +288,14 @@ with st.sidebar:
         "Umbral máximo de gap (días)",
         min_value=10,
         max_value=500,
-        value=100,
+        value=umbral_defecto,
         step=10,
+        help="Solo se reconstruyen vacíos internos (con caudal observado antes y después) de hasta este largo.",
     )
 
     if modelo_opcion == "Entrenar nuevo modelo":
-        division = st.selectbox(
-            "División train/val",
-            ["80/20", "85/15 (recomendado)", "90/10"],
-            index=1,
-        )
-        val_split = {"80/20": 0.20, "85/15 (recomendado)": 0.15, "90/10": 0.10}[division]
-        epochs = st.slider("Épocas", 50, 300, 200, 10)
+        arquitectura_nueva = st.selectbox("Arquitectura de la red", ["CNN_BiLSTM_v2", "BiLSTM_v2", "LSTM_v2"], index=0)
+        epochs = st.slider("Épocas máximas", 30, 300, 150, 10)
         batch_size = st.selectbox("Batch size", [16, 32, 64, 128], index=1)
 
     st.divider()
@@ -423,7 +309,7 @@ with st.sidebar:
 st.markdown(
     '<div class="main-header">'
     "<h1>Reconstrucción de Series de Caudal Diario</h1>"
-    "<p>Modelo CNN-BiLSTM v2 &mdash; Proyecto Aplicado de Maestría</p>"
+    "<p>Red recurrente v4.2 + árboles, sin fuga de datos &mdash; Proyecto Aplicado de Maestría</p>"
     "</div>",
     unsafe_allow_html=True,
 )
@@ -461,7 +347,7 @@ def render_portada():
         line=dict(color=COLOR_OBSERVED, width=2),
     ))
     fig_hero.add_trace(go.Scatter(
-        x=t, y=y_rec, mode="lines", name="Reconstruido (CNN-BiLSTM)",
+        x=t, y=y_rec, mode="lines", name="Reconstruido (ensamble)",
         line=dict(color=COLOR_RECONSTRUCTED, width=2, dash="dash"),
     ))
     fig_hero.add_annotation(
@@ -490,9 +376,9 @@ def render_portada():
 2. **Seleccione un modelo** preentrenado o entrene uno nuevo.
 3. **Visualice y descargue** la serie reconstruida.
 
-El modelo CNN-BiLSTM v2 combina capas convolucionales (CNN) con redes
-LSTM bidireccionales para capturar patrones temporales y reconstruir
-datos faltantes en series de caudal diario.
+El modelo combina una **red recurrente** (BiLSTM o CNN-BiLSTM), que corrige un
+relleno basado en los caudales vecinos y la climatología, con el **método de
+árboles** (XGBoost). Ninguno de los dos usa el caudal del día que se reconstruye.
 """
         )
 
@@ -528,7 +414,7 @@ datos faltantes en series de caudal diario.
     with col_right:
         st.markdown("#### Modelos disponibles")
         for nombre, info in ESTACIONES.items():
-            nse_txt = f"NSE sin fuga = {info['nse']}" if info["nse"] else "NSE pendiente"
+            nse_txt = f"NSE {info['nse']} (mejor: {info['nse_mejor']})"
             st.markdown(
                 f"**{nombre}**  \n"
                 f":material/location_on: {info['descripcion']} | {nse_txt}"
@@ -538,113 +424,73 @@ datos faltantes en series de caudal diario.
             "#### Entrenar para otra estación\n"
             "Si su dataset corresponde a una estación diferente, "
             "seleccione *Entrenar nuevo modelo* en la barra lateral. "
-            "Se utiliza la misma arquitectura y los mismos hiperparámetros "
-            "optimizados en el proyecto, aplicados a sus datos."
+            "Se entrena una red v4.2 con sus datos y se combina con el método de "
+            "árboles. La validación oculta días observados, así que el NSE que "
+            "reporta es honesto."
         )
 
     st.markdown("---")
-    with st.expander("Arquitectura del modelo CNN-BiLSTM v2", expanded=False):
+    with st.expander("Cómo funciona el modelo final", expanded=False):
         col_arch, col_hp = st.columns(2)
         with col_arch:
             st.markdown(
-                """
-**Estructura de la red neuronal:**
+                f"""
+**1. Relleno sin fuga.** Para cada día faltante se arma una ventana de {TOTAL_LEN} días
+({WINDOW} antes, el día y {HORIZON} después). El caudal del día que se reconstruye **nunca**
+entra en la ventana. Los días sin caudal se rellenan con la climatología más la anomalía
+de los caudales observados más cercanos, que se desvanece con la distancia (15 días).
 
-| Capa | Configuración |
-|------|---------------|
-| **Entrada** | Secuencia de 23 pasos × 10 features |
-| **Conv1D** | 32 filtros, kernel 7, ReLU, padding same |
-| **BiLSTM** | 64 unidades bidireccionales, dropout 0.1 |
-| **Dropout** | 10% |
-| **Dense** | 16 neuronas, ReLU |
-| **Salida** | 1 neurona (caudal predicho) |
+**2. Corrección con la red.** La red recibe 15 canales: el caudal rellenado, la lluvia,
+temperatura, humedad, evaporación, radiación, cuatro variables de calendario, una
+máscara (observado u oculto), la lluvia acumulada de 7 y 30 días y la distancia al
+dato observado anterior y siguiente. Predice cuánto corregir el relleno.
 
-La capa **Conv1D** extrae patrones locales en la ventana temporal
-(estacionalidad, picos). La capa **BiLSTM** (Bidirectional LSTM)
-procesa la secuencia en ambas direcciones (pasado → futuro y
-futuro → pasado), capturando dependencias temporales a largo plazo.
+**3. Ensamble con árboles.** Un XGBoost dentro de `IterativeImputer` estima el mismo
+día con rezagos y adelantos de caudal calculados sobre la serie con sus vacíos. La
+predicción final combina la red y los árboles.
 """
             )
         with col_hp:
             st.markdown(
-                f"""
-**Hiperparámetros y entrenamiento:**
+                """
+**Validación (sin fuga):** días ocultos al azar en toda la serie, en 10 particiones;
+cada día se evalúa una sola vez y el modelo nunca ve su caudal.
 
-| Parámetro | Valor |
-|-----------|-------|
-| Ventana pasada | {WINDOW} días |
-| Horizonte futuro | {HORIZON} días |
-| Secuencia total | {TOTAL_LEN} pasos |
-| Learning rate | 0.001 |
-| Optimizador | Adam |
-| Loss | MSE |
-| División train/val | 80/20, 85/15 o 90/10 |
-| EarlyStopping | patience 25 |
-| ReduceLROnPlateau | patience 12, factor 0.5 |
+| Estación | NSE días aislados | Mejor NSE válido |
+|---|---|---|
+| Buga | 0,49 | 0,75 en 2016–2018 |
+| Santander de Quilichao | 0,66 | 0,75 sin picos aislados |
+| Totoró | 0,77 | 0,79 sin picos aislados |
 
-**10 features de entrada:** caudal histórico (log), precipitación,
-temperatura media, humedad relativa, evaporación, radiación solar,
-y 4 variables cíclicas (seno/coseno del mes y día del año).
+En vacíos de hasta 3 días el NSE es 0,48–0,71 y en vacíos de hasta 100 días
+0,10–0,32. Los NSE de 0,96–0,99 de la versión v1.0 tenían fuga de datos y no son
+válidos.
 
-**Target:** log1p(caudal) normalizado con MinMaxScaler.
+Detalle completo en la carpeta `dl_v4_2/` del repositorio.
 """
             )
 
     with st.expander("¿Cómo funciona el entrenamiento con un dataset nuevo?", expanded=False):
         st.markdown(
             f"""
-Cuando selecciona *Entrenar nuevo modelo*, la herramienta ejecuta el siguiente
-proceso con sus datos:
+Cuando selecciona *Entrenar nuevo modelo*, la herramienta ejecuta el mismo método con sus datos:
 
-**1. Preprocesamiento**
+**1. Preprocesamiento.** Se imputan las variables climáticas faltantes con el promedio
+histórico por día del año, se completa el calendario diario y se calculan las
+variables de calendario y la lluvia acumulada.
 
-Se aplica el mismo pipeline del proyecto: se imputan faltantes en variables
-climáticas usando el promedio histórico por día del año, se crean las 4 variables
-cíclicas (seno/coseno del mes y día), y se genera `Q_log_input` (log1p del caudal,
-con faltantes rellenados por promedio histórico causal — solo usa datos pasados).
+**2. Validación.** Se ocultan alrededor del 10 % de los días observados, en bloques de
+1 a 3 días. Esos días no se usan para entrenar y su caudal no entra en ninguna ventana.
 
-**2. Construcción de secuencias (solo para entrenamiento)**
+**3. Entrenamiento.** La red se entrena con los demás días observados, cada uno con
+tres tipos de ocultamiento (solo el día, un bloque de 2 a 23 días y días dispersos),
+para que aprenda a reconstruir vacíos de distinto largo.
 
-Solo los días con caudal **observado** generan secuencias de entrenamiento,
-porque se necesita el valor real como target para que el modelo aprenda.
-Cada secuencia tiene {TOTAL_LEN} pasos: {WINDOW} días pasados + 1 día objetivo
-+ {HORIZON} días futuros, con {len(FEATURES_V2)} features por paso. Los scalers
-(MinMaxScaler) se ajustan exclusivamente con los datos del dataset cargado.
+**4. Evaluación.** Se reconstruyen los días de validación y se calcula el NSE, el KGE y el
+MAE de la red, de los árboles y del ensamble. Es una estimación honesta del error.
 
-**3. Entrenamiento desde cero**
-
-Se construye un modelo nuevo con la **misma arquitectura y los mismos
-hiperparámetros** optimizados en el proyecto. No se transfieren pesos de los
-modelos preentrenados, ya que los rangos de caudal y los patrones hidrológicos
-varían entre cuencas. El dataset se divide según la proporción seleccionada
-(80/20, 85/15 o 90/10) para entrenar y validar.
-
-**4. Evaluación (NSE)**
-
-Tras el entrenamiento, se predicen los datos de validación, se desnormalizan
-a m³/s y se calcula el coeficiente de Nash-Sutcliffe (NSE). Un NSE cercano
-a 1 indica alta confiabilidad; valores bajos (< 0.7) sugieren que las
-reconstrucciones pueden no ser confiables para esa estación.
-
-**5. Reconstrucción de faltantes**
-
-El modelo recorre los días sin caudal. Para cada día faltante, **no necesita
-que el caudal exista** — necesita las **10 features de entrada**, que siempre
-están disponibles: las 5 variables climáticas provienen de estaciones
-meteorológicas, las 4 cíclicas se calculan de la fecha, y `Q_log_input`
-se rellena con el promedio histórico del día del año.
-
-Cada día dentro de un gap se predice **independientemente** usando su contexto
-climático real — no es una predicción encadenada donde el error se acumula.
-Así el modelo puede reconstruir gaps de hasta {umbral_gap} días consecutivos.
-
-**Nota (v1.1-tesis):** la versión v1.0 reportaba NSE > 0.96, pero esa cifra tenía
-fuga de datos: la ventana de entrada incluía el caudal real del día evaluado.
-Ocultando ese valor, el NSE de estos modelos v2 es 0.32–0.54. El método final
-corregido y validado (red v4.2 + ensamble con árboles) está en la carpeta
-`dl_v4_2` del repositorio.
-
-Los gaps mayores al umbral configurado quedan sin reconstruir por precaución.
+**5. Reconstrucción.** Se reconstruyen los vacíos internos de hasta {umbral_gap} días con el
+ensamble 50 % red + 50 % árboles. Los caudales observados no se modifican.
 """
         )
 
@@ -713,26 +559,11 @@ if faltantes_clima:
 # ── Preprocesamiento ─────────────────────────────────────────────────────────
 
 with st.spinner("Preprocesando datos..."):
-    df_raw["Fecha_"] = pd.to_datetime(df_raw["Fecha_"], errors="coerce")
-    df_raw["tmp_mdia"] = pd.to_numeric(df_raw["tmp_mdia"], errors="coerce")
-    df_raw["hmd_rel_mdia"] = pd.to_numeric(df_raw["hmd_rel_mdia"], errors="coerce")
-
-    if "Mes" not in df_raw.columns:
-        df_raw["Mes"] = df_raw["Fecha_"].dt.month
-    if "Dia" not in df_raw.columns and "Día" not in df_raw.columns:
-        df_raw["Dia"] = df_raw["Fecha_"].dt.day
-    if "Día" in df_raw.columns and "Dia" not in df_raw.columns:
-        df_raw["Dia"] = df_raw["Día"]
-
-    df_imputado = df_raw.copy()
-    for col in COLUMNAS_IMPUTAR:
-        if col in df_imputado.columns:
-            df_imputado = imputar_promedio_historico(df_imputado, col)
-
-    df_model = df_imputado.sort_values("Fecha_").set_index("Fecha_").copy()
-    df_model = preparar_features(df_model)
-
-    df_full = df_model[FEATURES_V2 + [TARGET_STD]].dropna(subset=FEATURES_V2)
+    try:
+        df_full = M.preparar_serie(df_raw)
+    except Exception as e:
+        st.error(f"Error al preparar los datos: {e}")
+        st.stop()
 
 n_total = len(df_full)
 n_obs = df_full[TARGET_STD].notna().sum()
@@ -865,161 +696,100 @@ with tab_reconstruccion:
     if n_faltante == 0:
         st.success("El dataset no tiene datos faltantes. No se requiere reconstrucción.")
     else:
-        with st.spinner("Construyendo secuencias..."):
-            X_all, y_all, fechas_all, scaler_X, scaler_y = construir_secuencias(
-                df_full, FEATURES_V2, TARGET_STD, WINDOW, HORIZON, fit=True
-            )
-            input_shape = (TOTAL_LEN, len(FEATURES_V2))
-
-        st.caption(
-            f"Secuencias: {X_all.shape[0]:,} | "
-            f"Ventana: {WINDOW}d + 1 + {HORIZON}d | "
-            f"Features: {len(FEATURES_V2)}"
-        )
-
-        # ── Cargar o entrenar modelo ─────────────────────────────────────────
-        model = None
+        serie = M.Serie(df_full)
+        clave_datos = (getattr(archivo, "name", ""), getattr(archivo, "size", 0), len(df_full))
+        df_final = None
 
         if modelo_opcion == "Modelo preentrenado":
-            with st.spinner(f"Cargando modelo para {estacion}..."):
-                model = cargar_modelo_preentrenado(estacion)
-
-            if model is not None:
-                st.success(
-                    f"Modelo cargado: **CNN_BiLSTM_v2 ({estacion})** — "
-                    f"{model.count_params():,} parámetros"
-                )
-            else:
-                st.error(
-                    f"No se encontró el modelo para {estacion}. "
-                    "Seleccione 'Entrenar nuevo modelo'."
-                )
+            with st.spinner(f"Cargando el modelo final de {estacion}..."):
+                model, esc = cargar_modelo_preentrenado(estacion)
+            if model is None:
+                st.error(f"No se encontró el modelo para {estacion}. Seleccione 'Entrenar nuevo modelo'.")
                 st.stop()
 
+            dif = M.prueba_no_fuga(serie, esc, n=100)
+            st.success(
+                f"Modelo final cargado: **{info_est['arquitectura']} v4.2 ({estacion})** en "
+                f"{NOMBRE_METODO[info_est['metodo']]} · prueba de no fuga: cambio de {dif:.6f} en la entrada "
+                f"al alterar el caudal del día evaluado (debe ser 0)."
+            )
+            st.caption(
+                f"NSE validado sin fuga en días aislados: **{info_est['nse']}** (toda la serie) · "
+                f"mejor resultado válido: **{info_est['nse_mejor']}**. Si sus datos no son de {estacion}, "
+                "entrene un modelo nuevo."
+            )
+
+            clave = ("arboles", estacion) + clave_datos
+            if st.session_state.get("clave_arboles") != clave:
+                with st.spinner("Calculando el componente de árboles (XGBoost)..."):
+                    st.session_state["p_arboles"] = M.prediccion_arboles(serie, info_est["hp_xgb"])
+                    st.session_state["clave_arboles"] = clave
+            with st.spinner("Reconstruyendo vacíos con el ensamble..."):
+                df_final = M.reconstruir(serie, model, esc, info_est["hp_xgb"], info_est["metodo"],
+                                         umbral_gap, p_ml=st.session_state["p_arboles"])
+
         elif modelo_opcion == "Entrenar nuevo modelo":
-            if st.button(
-                "Entrenar modelo",
-                type="primary",
-                use_container_width=True,
-                icon=":material/rocket_launch:",
-            ):
-                progress_bar = st.progress(0, text="Inicializando...")
-                status_text = st.empty()
-
-                tf.keras.backend.clear_session()
-                model = build_cnn_bilstm_v2(input_shape, HP_CNN_BILSTM)
-                model.compile(
-                    optimizer=Adam(learning_rate=HP_CNN_BILSTM["learning_rate"]),
-                    loss="mse",
-                )
-
-                status_text.text(
-                    f"Entrenando ({model.count_params():,} params) — "
-                    f"máx. {epochs} épocas..."
-                )
+            if st.button("Entrenar modelo", type="primary", use_container_width=True,
+                         icon=":material/rocket_launch:"):
+                progress_bar = st.progress(0, text="Construyendo secuencias de entrenamiento...")
 
                 class ProgressCallback(tf.keras.callbacks.Callback):
                     def on_epoch_end(self, epoch, logs=None):
                         pct = min((epoch + 1) / epochs, 1.0)
                         progress_bar.progress(
                             pct,
-                            text=f"Época {epoch+1}/{epochs} | "
-                            f"loss: {logs.get('loss', 0):.6f} | "
-                            f"val_loss: {logs.get('val_loss', 0):.6f}",
+                            text=f"Época {epoch + 1}/{epochs} | loss: {logs.get('loss', 0):.5f} | "
+                                 f"val_loss: {logs.get('val_loss', 0):.5f}",
                         )
 
-                history = model.fit(
-                    X_all,
-                    y_all,
-                    epochs=epochs,
-                    batch_size=batch_size,
-                    validation_split=val_split,
-                    callbacks=get_callbacks() + [ProgressCallback()],
-                    verbose=0,
-                )
+                model, esc, oculto_val, historia = M.entrenar_red(
+                    serie, arquitectura_nueva, epochs=epochs, batch_size=batch_size,
+                    callbacks=[ProgressCallback()])
+                progress_bar.progress(1.0, text="Red entrenada. Calculando el componente de árboles...")
 
+                hp_xgb = _HP_XGB_CAUCA
+                p_arb = M.prediccion_arboles(serie, hp_xgb, ocultos=oculto_val)
+                i_val = serie.idx_obs[oculto_val[serie.idx_obs]]
+                p_red_val, _ = M.predecir_red(serie, model, esc, i_val, ocultos=oculto_val)
+                dist_val = M.distancia_observado(serie, i_val, ocultos=oculto_val)
+                p_ens_val = M.combinar(p_red_val, p_arb[i_val], dist_val, "promedio")
+                obs_val = serie.caudal[i_val]
+                filas = []
+                for nombre, p in [("Ensamble 50/50 (modelo final)", p_ens_val), ("Red v4.2 sola", p_red_val),
+                                  ("Árboles sin fuga", p_arb[i_val])]:
+                    m = M.metricas(obs_val, M.a_m3s(p))
+                    filas.append({"Método": nombre, "NSE": m["NSE"], "KGE": m["KGE"],
+                                  "MAE (m³/s)": m["MAE"], "Días": m["n"]})
                 progress_bar.progress(1.0, text="Entrenamiento completado")
-                status_text.empty()
+                st.session_state.update(modelo_nuevo=model, esc_nuevo=esc, p_arboles_nuevo=p_arb,
+                                        metricas_nuevo=filas, historia_nuevo=historia,
+                                        clave_nuevo=clave_datos)
 
-                best_epoch = np.argmin(history.history["val_loss"]) + 1
-                best_val_loss = min(history.history["val_loss"])
-
-                n_val = max(1, int(len(X_all) * val_split))
-                X_val = X_all[-n_val:]
-                y_val_sc = y_all[-n_val:]
-                y_pred_sc = model.predict(X_val, verbose=0).flatten()
-                y_val_m3s = np.expm1(
-                    scaler_y.inverse_transform(y_val_sc.reshape(-1, 1)).flatten()
-                )
-                y_pred_m3s = np.maximum(
-                    np.expm1(
-                        scaler_y.inverse_transform(y_pred_sc.reshape(-1, 1)).flatten()
-                    ),
-                    0,
-                )
-                nse_val = calcular_nse(y_val_m3s, y_pred_m3s)
-
-                st.success(
-                    f"Modelo entrenado — Mejor época: {best_epoch} | "
-                    f"val_loss: {best_val_loss:.6f} | "
-                    f"**NSE (validación): {nse_val:.4f}** — optimista: la ventana incluye el "
-                    f"caudal del día evaluado (ver nota en «Cómo funciona»)"
-                )
-
-                st.session_state["model"] = model
-                st.session_state["scaler_X"] = scaler_X
-                st.session_state["scaler_y"] = scaler_y
-                st.session_state["df_full"] = df_full
-                st.session_state["history"] = history.history
-                st.session_state["nse_val"] = nse_val
-
+            if st.session_state.get("clave_nuevo") == clave_datos and "modelo_nuevo" in st.session_state:
+                st.markdown("##### Validación sin fuga (días observados ocultos)")
+                st.dataframe(tabla_metricas(st.session_state["metricas_nuevo"]), use_container_width=True)
+                st.caption("Los días de validación (≈10 % de los observados, en bloques de 1 a 3 días) se "
+                           "ocultaron en todas las entradas; el modelo nunca vio su caudal.")
+                h = st.session_state["historia_nuevo"]
+                best = int(np.argmin(h["val_loss"])) + 1
                 fig_loss = go.Figure()
-                fig_loss.add_trace(
-                    go.Scatter(
-                        y=history.history["loss"],
-                        mode="lines",
-                        name="Train",
-                        line=dict(color=COLOR_OBSERVED),
-                    )
-                )
-                fig_loss.add_trace(
-                    go.Scatter(
-                        y=history.history["val_loss"],
-                        mode="lines",
-                        name="Validación",
-                        line=dict(color=COLOR_RECONSTRUCTED),
-                    )
-                )
-                fig_loss.add_vline(
-                    x=best_epoch - 1,
-                    line_dash="dash",
-                    line_color="green",
-                    annotation_text=f"Mejor: {best_epoch}",
-                )
-                fig_loss.update_layout(
-                    title="Curva de entrenamiento",
-                    xaxis_title="Época",
-                    yaxis_title="MSE Loss",
-                    template="plotly_white",
-                    height=300,
-                    margin=dict(t=40, b=40, l=60, r=20),
-                )
+                fig_loss.add_trace(go.Scatter(y=h["loss"], mode="lines", name="Entrenamiento",
+                                              line=dict(color=COLOR_OBSERVED)))
+                fig_loss.add_trace(go.Scatter(y=h["val_loss"], mode="lines", name="Validación",
+                                              line=dict(color=COLOR_RECONSTRUCTED)))
+                fig_loss.add_vline(x=best - 1, line_dash="dash", line_color="green", annotation_text=f"Mejor: {best}")
+                fig_loss.update_layout(title="Curva de entrenamiento", xaxis_title="Época",
+                                       yaxis_title="MSE (corrección escalada)", template="plotly_white",
+                                       height=300, margin=dict(t=40, b=40, l=60, r=20))
                 st.plotly_chart(fig_loss, use_container_width=True)
+                with st.spinner("Reconstruyendo vacíos con el ensamble..."):
+                    df_final = M.reconstruir(serie, st.session_state["modelo_nuevo"], st.session_state["esc_nuevo"],
+                                             _HP_XGB_CAUCA, "promedio", umbral_gap,
+                                             p_ml=st.session_state["p_arboles_nuevo"])
 
-        if model is None and "model" in st.session_state:
-            model = st.session_state["model"]
-            scaler_X = st.session_state["scaler_X"]
-            scaler_y = st.session_state["scaler_y"]
-            df_full = st.session_state["df_full"]
-
-        if model is None:
+        if df_final is None:
             st.info("Presione el botón para entrenar el modelo.")
             st.stop()
-
-        # ── Reconstruccion ───────────────────────────────────────────────────
-
-        with st.spinner("Reconstruyendo gaps..."):
-            df_final = reconstruir_gaps(model, df_full, scaler_X, scaler_y, umbral_gap)
 
         obs_mask = df_final["Fuente"] == "Observado"
         rec_mask = df_final["Fuente"].str.startswith("Reconstruido")
@@ -1239,6 +1009,6 @@ with tab_datos:
 
 st.divider()
 st.caption(
-    "**CNN-BiLSTM v2** | Reconstrucción de series de caudal diario | "
+    "**Red v4.2 + árboles (sin fuga)** | Reconstrucción de series de caudal diario | "
     "Proyecto Aplicado de Maestría — 2026"
 )

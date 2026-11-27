@@ -27,3 +27,9 @@ mapas_cuencas/
 !resultados/**/*.png
 !docs/**/*.png
 !docs/**/*.mp4
+
+# Flujo DL corregido v4.2 + ensamble (v1.1-tesis en adelante)
+!dl_v4_2/**/*.xlsx
+!dl_v4_2/**/*.png
+!dl_v4_2/**/*.ipynb
+!dl_v4_2/**/*.csv

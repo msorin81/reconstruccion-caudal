@@ -240,7 +240,9 @@ El modelo final es el mismo en las tres estaciones: un **ensamble híbrido** que
 | --- | --- | --- | --- | --- | --- |
 | Buga | Ensamble 50 % red + 50 % árboles | BiLSTM | 0,410 | 100 días | 126 |
 | Santander | Ensamble 50 % red + 50 % árboles | CNN-BiLSTM | 0,454 | 30 días | 5 |
-| Totoró | Ensamble selección por distancia (≈ 50/50) | CNN-BiLSTM | 0,597 | 100 días | 256 |
+| Totoró | Ensamble selección por distancia (≈ 50/50) | CNN-BiLSTM | 0,597 | 100 días | 73 |
+
+En Totoró se restauraron 502 días con caudal medido que la limpieza original de los cuadernos había descartado por tener variables climáticas faltantes; por eso los días reconstruidos bajaron de 256 a 73. No afecta las métricas de validación.
 
 ### Cómo se llegó al modelo final
 

@@ -12,7 +12,7 @@ En las tres estaciones el modelo final es un **ensamble híbrido**: la red v4.2 
 |---|---|---|---|---|---|
 | Buga | Ensamble 50 % red + 50 % árboles | BiLSTM | 0,410 | 100 días | 126 |
 | Santander | Ensamble 50 % red + 50 % árboles | CNN-BiLSTM | 0,454 | 30 días | 5 |
-| Totoró | Ensamble selección por distancia | CNN-BiLSTM | 0,597 | 100 días | 256 |
+| Totoró | Ensamble selección por distancia | CNN-BiLSTM | 0,597 | 100 días | 73 |
 
 \* Validación cruzada de 10 particiones con el protocolo del notebook de árboles. E1 = días sueltos, E2 = vacíos de hasta 3 días, E3 = vacíos de hasta 100 días.
 
@@ -21,6 +21,7 @@ En las tres estaciones el modelo final es un **ensamble híbrido**: la red v4.2 
 ```
 ├── reconstruccion_final.py          ← paso 3: reconstrucción final de una estación
 ├── consolidar_resultados.py         ← paso 4: tablas consolidadas (oficial y mejores NSE válidos)
+├── restaurar_observados.py          ← restaura caudales medidos descartados por la limpieza (lo llama el paso 3)
 ├── Buga/ · Santander/ · Totoro/
 │   ├── 2026-11-26-DL_v4_2_<estación>.ipynb   ← paso 1: red v4.2, protocolo A (bloque final)
 │   ├── 2026-11-26-DL_v4_1_<estación>.ipynb   ← (Buga y Totoró) evidencia de la arquitectura elegida

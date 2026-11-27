@@ -81,9 +81,11 @@ Integran las variables climáticas normalizadas con la serie de caudal reconstru
 
 | Estación | Filas | Caudal disponible | Clima completo | Observados | Reconstruidos | No reconstruidos |
 |----------|------:|------------------:|---------------:|-----------:|--------------:|-----------------:|
-| Buga | 5 833 | 3 215 (55,1%) | 5 831 (>99%) | 3 100 | 115 | 2 618 |
-| Santander | 4 364 | 2 954 (67,7%) | 4 357 (>99%) | 2 724 | 230 | 1 410 |
-| Totoró | 3 510 | 3 145 (89,6%) | 1 213 (34,6%) | 3 077 | 68 | 365 |
+| Buga | 5 844 | 3 226 (55,2%) | 5 831 (99,8%) | 3 100 | 126 | 2 618 |
+| Santander | 4 383 | 2 729 (62,3%) | 4 357 (99,4%) | 2 724 | 5 | 1 654 |
+| Totoró | 4 017 | 3 652 (90,9%) | 1 213 (30,2%) | 3 579 | 73 | 365 |
+
+Cifras de la versión v1.2. En Totoró, los 3 579 observados incluyen 502 días con caudal medido que la limpieza original había descartado (filas con variables climáticas faltantes); por eso en esos días el dataset completo no tiene variables climáticas.
 
 ## Hiperparámetros (`resultados/hiperparametros/`)
 

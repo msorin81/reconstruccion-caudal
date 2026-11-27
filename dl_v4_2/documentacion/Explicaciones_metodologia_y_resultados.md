@@ -129,7 +129,7 @@ Es el único método con NSE positivo en los nueve casos (3 estaciones × 3 tipo
 
 ## 9. Umbral de reconstrucción
 
-- **Buga y Totoró: 100 días.** Se reconstruyen 126 y 256 días.
+- **Buga y Totoró: 100 días.** Se reconstruyen 126 y 73 días. En Totoró se restauraron además 502 días con caudal medido que la limpieza original de los cuadernos había descartado (ver `restaurar_observados.py`).
 - **Santander: 30 días.** En vacíos largos ningún método superó un NSE de alrededor de 0,1. Con este umbral se reconstruyen solo 5 días, porque la mayoría de sus vacíos reales duran más; es un resultado y una limitación que se reportan.
 
 ## 10. Qué afirmar y qué no

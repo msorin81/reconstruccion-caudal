@@ -280,4 +280,8 @@ plt.tight_layout(); plt.savefig(f"fig_reconstruccion_final_{ESTACION}.png", dpi=
 
 print(f"\n→ Exportado: {salida}, fig_reconstruccion_final_{ESTACION}.png, modelo_final_{ARQ}_{ESTACION}.keras")
 print(pd.Series(fuente).value_counts().to_string())
+# Restaurar caudales observados del archivo original que la limpieza de los cuadernos había
+# descartado (afectaba a Totoró: filas eliminadas por variables climáticas faltantes).
+import subprocess
+subprocess.run([sys.executable, os.path.join(BASE, "restaurar_observados.py"), CARPETA], check=True)
 print("FIN", flush=True)
