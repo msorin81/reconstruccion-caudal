@@ -17,8 +17,8 @@ Fecha,Caudal_m3s,Fuente
 2010-01-16,3.4,Observado
 2010-01-17,3.4,Observado
 2010-01-18,3.4,Observado
-2010-01-19,2.962,Reconstruido (Ensamble: promedio simple)
-2010-01-20,2.782,Reconstruido (Ensamble: promedio simple)
+2010-01-19,2.979,Reconstruido (Ensamble: promedio simple)
+2010-01-20,2.786,Reconstruido (Ensamble: promedio simple)
 2010-01-21,2.4,Observado
 2010-01-22,2.4,Observado
 2010-01-23,2.4,Observado
@@ -35,8 +35,8 @@ Fecha,Caudal_m3s,Fuente
 2010-02-03,2.18,Observado
 2010-02-04,2.116,Observado
 2010-02-05,2.079,Observado
-2010-02-06,2.49,Reconstruido (Ensamble: promedio simple)
-2010-02-07,2.69,Reconstruido (Ensamble: promedio simple)
+2010-02-06,2.463,Reconstruido (Ensamble: promedio simple)
+2010-02-07,2.688,Reconstruido (Ensamble: promedio simple)
 2010-02-08,2.775,Observado
 2010-02-09,3.192,Observado
 2010-02-10,3.477,Observado
@@ -210,7 +210,7 @@ Fecha,Caudal_m3s,Fuente
 2010-07-28,3.4,Observado
 2010-07-29,3.4,Observado
 2010-07-30,4.225,Observado
-2010-07-31,3.649,Reconstruido (Ensamble: promedio simple)
+2010-07-31,3.633,Reconstruido (Ensamble: promedio simple)
 2010-08-01,3.4,Observado
 2010-08-02,3.4,Observado
 2010-08-03,4.225,Observado

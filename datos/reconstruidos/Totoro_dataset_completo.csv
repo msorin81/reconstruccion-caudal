@@ -340,7 +340,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2005-12-05,,,,,,,,,,1.648,Observado
 2005-12-06,,,,,,,,,,2.056,Observado
 2005-12-07,,,,,,,,,,2.44,Observado
-2005-12-08,,,,,,,,,,1.611,Reconstruido (Ensamble: selección por distancia)
+2005-12-08,,,,,,,,,,1.436,Reconstruido (Ensamble: promedio simple)
 2005-12-09,,,,,,,,,,1.725,Observado
 2005-12-10,,,,,,,,,,1.65,Observado
 2005-12-11,,,,,,,,,,1.725,Observado
@@ -1306,7 +1306,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2008-07-28,5.0,,2.5,,,,0.0,1.31,5.724,0.993,Observado
 2008-07-29,5.6,,2.8,,,,0.0,1.643,6.058,0.965,Observado
 2008-07-30,5.4,,2.7,,,,0.0,1.528,5.949,1.048,Observado
-2008-07-31,3.0,,1.5,48.0,88.0,68.0,31.0,0.472,4.434,1.009,Reconstruido (Ensamble: selección por distancia)
+2008-07-31,3.0,,1.5,48.0,88.0,68.0,31.0,0.472,4.434,1.026,Reconstruido (Ensamble: promedio simple)
 2008-08-01,5.0,,2.5,49.0,94.0,71.5,0.0,1.31,5.724,0.965,Observado
 2008-08-02,6.4,,3.2,,,,0.0,2.146,6.476,0.938,Observado
 2008-08-03,6.2,,3.1,,,,0.0,2.014,6.374,0.883,Observado
@@ -1424,7 +1424,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2008-11-23,5.4,,2.7,,,,9.0,1.528,5.949,1.725,Observado
 2008-11-24,5.0,,2.5,,,,32.0,1.31,5.724,1.95,Observado
 2008-11-25,6.4,,3.2,,,,49.0,2.146,6.476,2.977,Observado
-2008-11-26,6.0,,3.0,,,,14.0,1.887,6.271,4.069,Reconstruido (Ensamble: selección por distancia)
+2008-11-26,6.0,,3.0,,,,14.0,1.887,6.271,3.754,Reconstruido (Ensamble: promedio simple)
 2008-11-27,5.4,,2.7,,,,7.0,1.528,5.949,4.085,Observado
 2008-11-28,6.2,,3.1,,,,5.0,2.014,6.374,3.05,Observado
 2008-11-29,5.8,,2.9,,,,0.0,1.763,6.165,2.955,Observado
@@ -1455,70 +1455,70 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2008-12-24,5.2,,2.6,,,,23.0,1.417,5.838,2.67,Observado
 2008-12-25,-2.0,,-1.0,,,,10.0,-0.21,3.62,2.527,Observado
 2008-12-26,6.6,,3.3,,,,7.0,2.283,6.577,3.165,Observado
-2008-12-27,5.8,,2.9,,,,7.0,1.763,6.165,2.27,Reconstruido (Ensamble: selección por distancia)
-2008-12-28,6.4,,3.2,,,,12.0,2.146,6.476,3.199,Reconstruido (Ensamble: selección por distancia)
-2008-12-29,5.4,,2.7,,,,0.0,1.528,5.949,2.844,Reconstruido (Ensamble: selección por distancia)
-2008-12-30,5.0,,2.5,,,,0.0,1.31,5.724,2.545,Reconstruido (Ensamble: selección por distancia)
-2008-12-31,,,,,,,,,,2.247,Reconstruido (Ensamble: selección por distancia)
-2009-01-01,5.8,,2.9,,,,0.0,1.763,6.165,2.012,Reconstruido (Ensamble: selección por distancia)
-2009-01-02,5.4,,2.7,,,,0.0,1.528,5.949,1.852,Reconstruido (Ensamble: selección por distancia)
-2009-01-03,5.0,,2.5,,,,0.0,1.31,5.724,1.734,Reconstruido (Ensamble: selección por distancia)
-2009-01-04,7.4,,3.7,,,,3.0,2.87,6.964,1.67,Reconstruido (Ensamble: selección por distancia)
-2009-01-05,6.2,,3.1,,,,15.0,2.014,6.374,1.639,Reconstruido (Ensamble: selección por distancia)
-2009-01-06,5.2,,2.6,,,,2.0,1.417,5.838,1.608,Reconstruido (Ensamble: selección por distancia)
-2009-01-07,5.0,,2.5,,,,19.0,1.31,5.724,1.589,Reconstruido (Ensamble: selección por distancia)
-2009-01-08,5.8,,2.9,,,,5.0,1.763,6.165,1.551,Reconstruido (Ensamble: selección por distancia)
-2009-01-09,5.2,,2.6,,,,0.0,1.417,5.838,1.469,Reconstruido (Ensamble: selección por distancia)
-2009-01-10,7.0,,3.5,,,,0.0,2.568,6.773,1.401,Reconstruido (Ensamble: selección por distancia)
-2009-01-11,6.4,,3.2,,,,0.0,2.146,6.476,1.353,Reconstruido (Ensamble: selección por distancia)
-2009-01-12,5.4,,2.7,,,,0.0,1.528,5.949,1.32,Reconstruido (Ensamble: selección por distancia)
-2009-01-13,5.0,,2.5,,,,0.0,1.31,5.724,1.329,Reconstruido (Ensamble: selección por distancia)
-2009-01-14,6.6,,3.3,,,,0.0,2.283,6.577,1.356,Reconstruido (Ensamble: selección por distancia)
-2009-01-15,4.4,,2.2,,,,8.0,1.015,5.37,1.368,Reconstruido (Ensamble: selección por distancia)
-2009-01-16,6.0,,3.0,,,,30.0,1.887,6.271,1.335,Reconstruido (Ensamble: selección por distancia)
-2009-01-17,5.0,,2.5,,,,7.0,1.31,5.724,1.303,Reconstruido (Ensamble: selección por distancia)
-2009-01-18,6.2,,3.1,,,,0.0,2.014,6.374,1.272,Reconstruido (Ensamble: selección por distancia)
-2009-01-19,5.8,,2.9,,,,5.0,1.763,6.165,1.239,Reconstruido (Ensamble: selección por distancia)
-2009-01-20,5.4,,2.7,,,,1.0,1.528,5.949,1.232,Reconstruido (Ensamble: selección por distancia)
-2009-01-21,6.6,,3.3,,,,0.0,2.283,6.577,1.23,Reconstruido (Ensamble: selección por distancia)
-2009-01-22,5.8,,2.9,,,,5.0,1.763,6.165,1.235,Reconstruido (Ensamble: selección por distancia)
-2009-01-23,5.2,,2.6,,,,28.0,1.417,5.838,1.244,Reconstruido (Ensamble: selección por distancia)
-2009-01-24,6.4,,3.2,,,,7.0,2.146,6.476,1.237,Reconstruido (Ensamble: selección por distancia)
-2009-01-25,6.0,,3.0,,,,0.0,1.887,6.271,1.238,Reconstruido (Ensamble: selección por distancia)
-2009-01-26,5.6,,2.8,,,,1.0,1.643,6.058,1.243,Reconstruido (Ensamble: selección por distancia)
-2009-01-27,5.0,,2.5,,,,0.0,1.31,5.724,1.231,Reconstruido (Ensamble: selección por distancia)
-2009-01-28,6.0,,3.0,,,,5.0,1.887,6.271,1.207,Reconstruido (Ensamble: selección por distancia)
-2009-01-29,3.4,,1.7,,,,1.0,0.606,4.72,1.168,Reconstruido (Ensamble: selección por distancia)
-2009-01-30,5.0,,2.5,,,,0.0,1.31,5.724,1.119,Reconstruido (Ensamble: selección por distancia)
-2009-01-31,6.2,,3.1,,,,4.0,2.014,6.374,1.076,Reconstruido (Ensamble: selección por distancia)
-2009-02-01,,,,,,,0.0,,,1.041,Reconstruido (Ensamble: selección por distancia)
-2009-02-02,,,,,,,0.0,,,0.994,Reconstruido (Ensamble: selección por distancia)
-2009-02-03,,,,,,,0.0,,,0.959,Reconstruido (Ensamble: selección por distancia)
-2009-02-04,,,,,,,0.0,,,0.93,Reconstruido (Ensamble: selección por distancia)
-2009-02-05,,,,,,,0.0,,,0.904,Reconstruido (Ensamble: selección por distancia)
-2009-02-06,,,,,,,0.0,,,0.824,Reconstruido (Ensamble: selección por distancia)
-2009-02-07,,,,,,,0.0,,,0.754,Reconstruido (Ensamble: selección por distancia)
-2009-02-08,,,,,,,0.0,,,0.659,Reconstruido (Ensamble: selección por distancia)
-2009-02-09,,,,,,,11.0,,,0.629,Reconstruido (Ensamble: selección por distancia)
-2009-02-10,,,,,,,0.0,,,0.682,Reconstruido (Ensamble: selección por distancia)
-2009-02-11,,,,,,,1.0,,,0.775,Reconstruido (Ensamble: selección por distancia)
-2009-02-12,,,,,,,0.0,,,0.917,Reconstruido (Ensamble: selección por distancia)
-2009-02-13,,,,,,,49.0,,,1.093,Reconstruido (Ensamble: selección por distancia)
-2009-02-14,,,,,,,33.0,,,1.264,Reconstruido (Ensamble: selección por distancia)
-2009-02-15,,,,,,,63.0,,,1.415,Reconstruido (Ensamble: selección por distancia)
-2009-02-16,,,,,,,10.0,,,1.531,Reconstruido (Ensamble: selección por distancia)
-2009-02-17,,,,,,,5.0,,,1.589,Reconstruido (Ensamble: selección por distancia)
-2009-02-18,,,,,,,16.0,,,1.587,Reconstruido (Ensamble: selección por distancia)
-2009-02-19,,,,,,,12.0,,,1.525,Reconstruido (Ensamble: selección por distancia)
-2009-02-20,,,,,,,1.0,,,1.433,Reconstruido (Ensamble: selección por distancia)
-2009-02-21,,,,,,,0.0,,,1.32,Reconstruido (Ensamble: selección por distancia)
-2009-02-22,,,,,,,7.0,,,1.239,Reconstruido (Ensamble: selección por distancia)
-2009-02-23,,,,,,,7.0,,,1.164,Reconstruido (Ensamble: selección por distancia)
-2009-02-24,,,,,,,0.0,,,1.115,Reconstruido (Ensamble: selección por distancia)
-2009-02-25,,,,,,,4.0,,,1.074,Reconstruido (Ensamble: selección por distancia)
-2009-02-26,,,,,,,11.0,,,1.058,Reconstruido (Ensamble: selección por distancia)
-2009-02-27,,,,,,,13.0,,,1.06,Reconstruido (Ensamble: selección por distancia)
-2009-02-28,,,,,,,13.0,,,1.224,Reconstruido (Ensamble: selección por distancia)
+2008-12-27,5.8,,2.9,,,,7.0,1.763,6.165,2.876,Reconstruido (Ensamble: promedio simple)
+2008-12-28,6.4,,3.2,,,,12.0,2.146,6.476,2.5,Reconstruido (Ensamble: promedio simple)
+2008-12-29,5.4,,2.7,,,,0.0,1.528,5.949,2.212,Reconstruido (Ensamble: promedio simple)
+2008-12-30,5.0,,2.5,,,,0.0,1.31,5.724,1.811,Reconstruido (Ensamble: promedio simple)
+2008-12-31,,,,,,,,,,1.654,Reconstruido (Ensamble: promedio simple)
+2009-01-01,5.8,,2.9,,,,0.0,1.763,6.165,1.599,Reconstruido (Ensamble: promedio simple)
+2009-01-02,5.4,,2.7,,,,0.0,1.528,5.949,1.522,Reconstruido (Ensamble: promedio simple)
+2009-01-03,5.0,,2.5,,,,0.0,1.31,5.724,1.472,Reconstruido (Ensamble: promedio simple)
+2009-01-04,7.4,,3.7,,,,3.0,2.87,6.964,1.368,Reconstruido (Ensamble: promedio simple)
+2009-01-05,6.2,,3.1,,,,15.0,2.014,6.374,1.422,Reconstruido (Ensamble: promedio simple)
+2009-01-06,5.2,,2.6,,,,2.0,1.417,5.838,1.417,Reconstruido (Ensamble: promedio simple)
+2009-01-07,5.0,,2.5,,,,19.0,1.31,5.724,1.423,Reconstruido (Ensamble: promedio simple)
+2009-01-08,5.8,,2.9,,,,5.0,1.763,6.165,1.409,Reconstruido (Ensamble: promedio simple)
+2009-01-09,5.2,,2.6,,,,0.0,1.417,5.838,1.389,Reconstruido (Ensamble: promedio simple)
+2009-01-10,7.0,,3.5,,,,0.0,2.568,6.773,1.331,Reconstruido (Ensamble: promedio simple)
+2009-01-11,6.4,,3.2,,,,0.0,2.146,6.476,1.289,Reconstruido (Ensamble: promedio simple)
+2009-01-12,5.4,,2.7,,,,0.0,1.528,5.949,1.271,Reconstruido (Ensamble: promedio simple)
+2009-01-13,5.0,,2.5,,,,0.0,1.31,5.724,1.228,Reconstruido (Ensamble: promedio simple)
+2009-01-14,6.6,,3.3,,,,0.0,2.283,6.577,1.276,Reconstruido (Ensamble: promedio simple)
+2009-01-15,4.4,,2.2,,,,8.0,1.015,5.37,1.214,Reconstruido (Ensamble: promedio simple)
+2009-01-16,6.0,,3.0,,,,30.0,1.887,6.271,1.335,Reconstruido (Ensamble: promedio simple)
+2009-01-17,5.0,,2.5,,,,7.0,1.31,5.724,1.346,Reconstruido (Ensamble: promedio simple)
+2009-01-18,6.2,,3.1,,,,0.0,2.014,6.374,1.261,Reconstruido (Ensamble: promedio simple)
+2009-01-19,5.8,,2.9,,,,5.0,1.763,6.165,1.25,Reconstruido (Ensamble: promedio simple)
+2009-01-20,5.4,,2.7,,,,1.0,1.528,5.949,1.248,Reconstruido (Ensamble: promedio simple)
+2009-01-21,6.6,,3.3,,,,0.0,2.283,6.577,1.221,Reconstruido (Ensamble: promedio simple)
+2009-01-22,5.8,,2.9,,,,5.0,1.763,6.165,1.154,Reconstruido (Ensamble: promedio simple)
+2009-01-23,5.2,,2.6,,,,28.0,1.417,5.838,1.2,Reconstruido (Ensamble: promedio simple)
+2009-01-24,6.4,,3.2,,,,7.0,2.146,6.476,1.28,Reconstruido (Ensamble: promedio simple)
+2009-01-25,6.0,,3.0,,,,0.0,1.887,6.271,1.245,Reconstruido (Ensamble: promedio simple)
+2009-01-26,5.6,,2.8,,,,1.0,1.643,6.058,1.22,Reconstruido (Ensamble: promedio simple)
+2009-01-27,5.0,,2.5,,,,0.0,1.31,5.724,1.188,Reconstruido (Ensamble: promedio simple)
+2009-01-28,6.0,,3.0,,,,5.0,1.887,6.271,1.166,Reconstruido (Ensamble: promedio simple)
+2009-01-29,3.4,,1.7,,,,1.0,0.606,4.72,1.183,Reconstruido (Ensamble: promedio simple)
+2009-01-30,5.0,,2.5,,,,0.0,1.31,5.724,1.134,Reconstruido (Ensamble: promedio simple)
+2009-01-31,6.2,,3.1,,,,4.0,2.014,6.374,1.07,Reconstruido (Ensamble: promedio simple)
+2009-02-01,,,,,,,0.0,,,1.129,Reconstruido (Ensamble: promedio simple)
+2009-02-02,,,,,,,0.0,,,1.072,Reconstruido (Ensamble: promedio simple)
+2009-02-03,,,,,,,0.0,,,1.047,Reconstruido (Ensamble: promedio simple)
+2009-02-04,,,,,,,0.0,,,1.053,Reconstruido (Ensamble: promedio simple)
+2009-02-05,,,,,,,0.0,,,1.016,Reconstruido (Ensamble: promedio simple)
+2009-02-06,,,,,,,0.0,,,0.972,Reconstruido (Ensamble: promedio simple)
+2009-02-07,,,,,,,0.0,,,0.931,Reconstruido (Ensamble: promedio simple)
+2009-02-08,,,,,,,0.0,,,0.868,Reconstruido (Ensamble: promedio simple)
+2009-02-09,,,,,,,11.0,,,0.805,Reconstruido (Ensamble: promedio simple)
+2009-02-10,,,,,,,0.0,,,0.932,Reconstruido (Ensamble: promedio simple)
+2009-02-11,,,,,,,1.0,,,0.952,Reconstruido (Ensamble: promedio simple)
+2009-02-12,,,,,,,0.0,,,0.972,Reconstruido (Ensamble: promedio simple)
+2009-02-13,,,,,,,49.0,,,1.344,Reconstruido (Ensamble: promedio simple)
+2009-02-14,,,,,,,33.0,,,1.448,Reconstruido (Ensamble: promedio simple)
+2009-02-15,,,,,,,63.0,,,2.26,Reconstruido (Ensamble: promedio simple)
+2009-02-16,,,,,,,10.0,,,2.047,Reconstruido (Ensamble: promedio simple)
+2009-02-17,,,,,,,5.0,,,1.576,Reconstruido (Ensamble: promedio simple)
+2009-02-18,,,,,,,16.0,,,1.6,Reconstruido (Ensamble: promedio simple)
+2009-02-19,,,,,,,12.0,,,1.614,Reconstruido (Ensamble: promedio simple)
+2009-02-20,,,,,,,1.0,,,1.371,Reconstruido (Ensamble: promedio simple)
+2009-02-21,,,,,,,0.0,,,1.299,Reconstruido (Ensamble: promedio simple)
+2009-02-22,,,,,,,7.0,,,1.151,Reconstruido (Ensamble: promedio simple)
+2009-02-23,,,,,,,7.0,,,1.136,Reconstruido (Ensamble: promedio simple)
+2009-02-24,,,,,,,0.0,,,1.143,Reconstruido (Ensamble: promedio simple)
+2009-02-25,,,,,,,4.0,,,1.053,Reconstruido (Ensamble: promedio simple)
+2009-02-26,,,,,,,11.0,,,1.053,Reconstruido (Ensamble: promedio simple)
+2009-02-27,,,,,,,13.0,,,1.068,Reconstruido (Ensamble: promedio simple)
+2009-02-28,,,,,,,13.0,,,1.143,Reconstruido (Ensamble: promedio simple)
 2009-03-01,7.2,,3.6,,,,0.0,2.717,6.869,1.158,Observado
 2009-03-02,6.8,,3.4,,,,0.0,2.423,6.676,1.158,Observado
 2009-03-03,6.4,,3.2,,,,1.0,2.146,6.476,1.13,Observado
@@ -1967,13 +1967,13 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2010-05-20,5.0,,2.5,,,,7.0,1.31,5.724,0.668,Observado
 2010-05-21,7.8,,3.9,53.0,97.0,75.0,33.0,3.188,7.15,0.64,Observado
 2010-05-22,6.8,,3.4,53.0,99.0,76.0,16.0,2.423,6.676,0.696,Observado
-2010-05-23,,,,,,,,,,0.877,Reconstruido (Ensamble: selección por distancia)
+2010-05-23,,,,,,,,,,0.858,Reconstruido (Ensamble: promedio simple)
 2010-05-24,5.2,,2.6,61.0,92.0,76.5,18.0,1.417,5.838,0.976,Observado
 2010-05-25,4.8,,2.4,61.0,99.0,80.0,12.0,1.207,5.609,1.228,Observado
 2010-05-26,6.4,,3.2,80.0,97.0,88.5,1.0,2.146,6.476,1.27,Observado
 2010-05-27,6.0,,3.0,63.0,98.0,80.5,0.0,1.887,6.271,1.186,Observado
 2010-05-28,5.8,,2.9,60.0,93.0,76.5,5.0,1.763,6.165,1.102,Observado
-2010-05-29,,,,,,,,,,1.27,Reconstruido (Ensamble: selección por distancia)
+2010-05-29,,,,,,,,,,1.273,Reconstruido (Ensamble: promedio simple)
 2010-05-30,6.8,,3.4,62.0,99.0,80.5,32.0,2.423,6.676,1.564,Observado
 2010-05-31,6.4,,3.2,69.0,95.0,82.0,3.0,2.146,6.476,1.48,Observado
 2010-06-01,6.2,,3.1,68.0,99.0,83.5,0.0,2.014,6.374,1.312,Observado
@@ -2862,7 +2862,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2012-10-31,7.6,16.4,12.0,,,,0.0,11.068,7.594,0.612,Observado
 2012-11-01,4.4,16.4,10.4,,,,0.0,13.08,8.868,0.556,Observado
 2012-11-02,3.8,,1.9,,,,4.0,0.757,4.99,0.584,Observado
-2012-11-03,,,,,,,,,,0.605,Reconstruido (Ensamble: selección por distancia)
+2012-11-03,,,,,,,,,,0.616,Reconstruido (Ensamble: promedio simple)
 2012-11-04,,,,,,,0.0,,,0.584,Observado
 2012-11-05,,,,,,,21.0,,,0.584,Observado
 2012-11-06,5.0,16.0,10.5,,,,0.0,12.105,8.491,0.5,Observado
@@ -3346,7 +3346,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2014-02-27,9.4,15.6,12.5,,,,0.0,8.122,6.374,0.64,Observado
 2014-02-28,6.2,16.4,11.3,,,,13.0,12.08,8.176,0.724,Observado
 2014-03-01,8.2,16.4,12.3,,,,17.0,10.571,7.331,0.92,Observado
-2014-03-02,8.2,17.4,12.8,,,,31.0,12.342,7.765,1.332,Reconstruido (Ensamble: selección por distancia)
+2014-03-02,8.2,17.4,12.8,,,,31.0,12.342,7.765,1.507,Reconstruido (Ensamble: promedio simple)
 2014-03-03,8.6,14.4,11.5,,,,10.0,6.991,6.165,3.208,Observado
 2014-03-04,,15.4,7.7,,,,13.0,12.428,10.046,1.774,Observado
 2014-03-05,9.6,14.8,12.2,,,,16.0,6.649,5.838,3.47,Observado
@@ -3664,7 +3664,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2015-01-11,9.2,13.6,11.4,58.0,87.0,72.5,0.0,5.257,5.37,0.752,Observado
 2015-01-12,8.4,16.2,12.3,45.0,95.0,70.0,0.0,10.055,7.15,0.668,Observado
 2015-01-13,6.6,18.4,12.5,31.0,81.0,56.0,23.0,15.459,8.794,0.724,Observado
-2015-01-14,6.0,17.8,11.9,47.0,81.0,64.0,0.0,14.717,8.794,0.735,Reconstruido (Ensamble: selección por distancia)
+2015-01-14,6.0,17.8,11.9,47.0,81.0,64.0,0.0,14.717,8.794,0.736,Reconstruido (Ensamble: promedio simple)
 2015-01-15,8.0,16.4,12.2,46.0,85.0,65.5,0.0,10.741,7.42,0.752,Observado
 2015-01-16,8.6,15.6,12.1,49.0,86.0,67.5,0.0,8.877,6.773,0.696,Observado
 2015-01-17,5.0,17.6,11.3,45.0,96.0,70.5,16.0,14.922,9.087,0.752,Observado
@@ -3784,7 +3784,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2015-05-11,8.6,14.0,11.3,53.0,93.0,73.0,0.0,6.395,5.949,0.484,Observado
 2015-05-12,9.2,15.6,12.4,46.0,89.0,67.5,0.0,8.317,6.476,0.451,Observado
 2015-05-13,9.4,15.0,12.2,50.0,90.0,70.0,0.0,7.16,6.058,0.467,Observado
-2015-05-14,9.0,14.8,11.9,67.0,95.0,81.0,0.0,7.234,6.165,0.536,Reconstruido (Ensamble: selección por distancia)
+2015-05-14,9.0,14.8,11.9,67.0,95.0,81.0,0.0,7.234,6.165,0.54,Reconstruido (Ensamble: promedio simple)
 2015-05-15,9.6,14.4,12.0,46.0,90.0,68.0,0.0,6.037,5.609,0.584,Observado
 2015-05-16,9.0,14.6,11.8,56.0,97.0,76.5,0.0,6.926,6.058,0.584,Observado
 2015-05-17,10.0,,5.0,51.0,89.0,70.0,0.0,5.24,8.095,0.584,Observado

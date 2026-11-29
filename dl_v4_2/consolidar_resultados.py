@@ -41,7 +41,7 @@ ESTACIONES = {
                       tramo_A="2017-09-01", notebook_A="Santander/2026-11-26-DL_v4_2_Santander.ipynb",
                       agregado_A="Santander/comparacion_v4_2_lineas_base_Santander.xlsx"),
     "Totoro": dict(datos="Totoro/Totoro_Variables.xlsx", col="Caudal (m^3/s)", red="CNN_BiLSTM_v2 v4.2",
-                   final="Ensamble: selección por distancia", tramo_A="2013-06-19",
+                   final="Ensamble: promedio simple", tramo_A="2013-06-19",
                    notebook_A="Totoro/2026-11-26-DL_v4_1_Totoro.ipynb",
                    agregado_A="Totoro/comparacion_v4_1_lineas_base_Totoro.xlsx"),
 }

@@ -32,7 +32,7 @@ Fecha,Caudal_m3s,Fuente
 2010-01-31,1.5,Observado
 2010-02-01,1.5,Observado
 2010-02-02,1.5,Observado
-2010-02-03,1.459,Reconstruido (Ensamble: promedio simple)
+2010-02-03,1.436,Reconstruido (Ensamble: promedio simple)
 2010-02-04,1.5,Observado
 2010-02-05,1.533,Observado
 2010-02-06,2.66,Observado
@@ -296,13 +296,13 @@ Fecha,Caudal_m3s,Fuente
 2010-10-22,4.304,Observado
 2010-10-23,5.907,Observado
 2010-10-24,44.36,Observado
-2010-10-25,11.083,Reconstruido (Ensamble: promedio simple)
-2010-10-26,9.556,Reconstruido (Ensamble: promedio simple)
-2010-10-27,8.004,Reconstruido (Ensamble: promedio simple)
-2010-10-28,6.812,Reconstruido (Ensamble: promedio simple)
-2010-10-29,6.269,Reconstruido (Ensamble: promedio simple)
-2010-10-30,6.02,Reconstruido (Ensamble: promedio simple)
-2010-10-31,5.931,Reconstruido (Ensamble: promedio simple)
+2010-10-25,15.794,Reconstruido (Ensamble: promedio simple)
+2010-10-26,13.937,Reconstruido (Ensamble: promedio simple)
+2010-10-27,11.834,Reconstruido (Ensamble: promedio simple)
+2010-10-28,10.07,Reconstruido (Ensamble: promedio simple)
+2010-10-29,9.383,Reconstruido (Ensamble: promedio simple)
+2010-10-30,9.014,Reconstruido (Ensamble: promedio simple)
+2010-10-31,8.433,Reconstruido (Ensamble: promedio simple)
 2010-11-01,9.161,Observado
 2010-11-02,11.898,Observado
 2010-11-03,15.658,Observado
@@ -1033,7 +1033,7 @@ Fecha,Caudal_m3s,Fuente
 2012-10-28,2.63,Observado
 2012-10-29,2.63,Observado
 2012-10-30,2.63,Observado
-2012-10-31,2.588,Reconstruido (Ensamble: promedio simple)
+2012-10-31,2.653,Reconstruido (Ensamble: promedio simple)
 2012-11-01,2.63,Observado
 2012-11-02,2.53,Observado
 2012-11-03,2.497,Observado
@@ -1490,7 +1490,7 @@ Fecha,Caudal_m3s,Fuente
 2014-01-28,3.346,Observado
 2014-01-29,3.346,Observado
 2014-01-30,3.346,Observado
-2014-01-31,3.282,Reconstruido (Ensamble: promedio simple)
+2014-01-31,3.193,Reconstruido (Ensamble: promedio simple)
 2014-02-01,3.346,Observado
 2014-02-02,3.346,Observado
 2014-02-03,3.346,Observado
@@ -1762,8 +1762,8 @@ Fecha,Caudal_m3s,Fuente
 2014-10-27,5.721,Observado
 2014-10-28,4.386,Observado
 2014-10-29,3.868,Observado
-2014-10-30,4.082,Reconstruido (Ensamble: promedio simple)
-2014-10-31,4.582,Reconstruido (Ensamble: promedio simple)
+2014-10-30,4.019,Reconstruido (Ensamble: promedio simple)
+2014-10-31,4.479,Reconstruido (Ensamble: promedio simple)
 2014-11-01,3.704,Observado
 2014-11-02,3.704,Observado
 2014-11-03,3.704,Observado
@@ -1822,9 +1822,9 @@ Fecha,Caudal_m3s,Fuente
 2014-12-26,4.42,Observado
 2014-12-27,4.42,Observado
 2014-12-28,4.42,Observado
-2014-12-29,4.264,Reconstruido (Ensamble: promedio simple)
-2014-12-30,4.262,Reconstruido (Ensamble: promedio simple)
-2014-12-31,4.391,Reconstruido (Ensamble: promedio simple)
+2014-12-29,4.137,Reconstruido (Ensamble: promedio simple)
+2014-12-30,4.187,Reconstruido (Ensamble: promedio simple)
+2014-12-31,4.357,Reconstruido (Ensamble: promedio simple)
 2015-01-01,4.87,Observado
 2015-01-02,4.87,Observado
 2015-01-03,4.87,Observado
@@ -1936,7 +1936,7 @@ Fecha,Caudal_m3s,Fuente
 2015-04-19,4.87,Observado
 2015-04-20,4.87,Observado
 2015-04-21,4.87,Observado
-2015-04-22,4.576,Reconstruido (Ensamble: promedio simple)
+2015-04-22,4.724,Reconstruido (Ensamble: promedio simple)
 2015-04-23,4.851,Observado
 2015-04-24,4.673,Observado
 2015-04-25,4.696,Observado
@@ -1945,37 +1945,37 @@ Fecha,Caudal_m3s,Fuente
 2015-04-28,2.988,Observado
 2015-04-29,2.988,Observado
 2015-04-30,2.988,Observado
-2015-05-01,3.265,Reconstruido (Ensamble: promedio simple)
-2015-05-02,3.663,Reconstruido (Ensamble: promedio simple)
-2015-05-03,3.994,Reconstruido (Ensamble: promedio simple)
-2015-05-04,4.155,Reconstruido (Ensamble: promedio simple)
-2015-05-05,4.135,Reconstruido (Ensamble: promedio simple)
-2015-05-06,4.081,Reconstruido (Ensamble: promedio simple)
-2015-05-07,4.116,Reconstruido (Ensamble: promedio simple)
-2015-05-08,4.089,Reconstruido (Ensamble: promedio simple)
-2015-05-09,4.019,Reconstruido (Ensamble: promedio simple)
-2015-05-10,3.968,Reconstruido (Ensamble: promedio simple)
-2015-05-11,3.919,Reconstruido (Ensamble: promedio simple)
-2015-05-12,3.886,Reconstruido (Ensamble: promedio simple)
-2015-05-13,3.867,Reconstruido (Ensamble: promedio simple)
-2015-05-14,3.775,Reconstruido (Ensamble: promedio simple)
-2015-05-15,3.702,Reconstruido (Ensamble: promedio simple)
-2015-05-16,3.68,Reconstruido (Ensamble: promedio simple)
-2015-05-17,3.729,Reconstruido (Ensamble: promedio simple)
-2015-05-18,4.401,Reconstruido (Ensamble: promedio simple)
-2015-05-19,4.154,Reconstruido (Ensamble: promedio simple)
-2015-05-20,4.249,Reconstruido (Ensamble: promedio simple)
-2015-05-21,4.542,Reconstruido (Ensamble: promedio simple)
-2015-05-22,4.894,Reconstruido (Ensamble: promedio simple)
-2015-05-23,4.068,Reconstruido (Ensamble: promedio simple)
-2015-05-24,3.808,Reconstruido (Ensamble: promedio simple)
-2015-05-25,4.168,Reconstruido (Ensamble: promedio simple)
-2015-05-26,4.045,Reconstruido (Ensamble: promedio simple)
-2015-05-27,3.993,Reconstruido (Ensamble: promedio simple)
-2015-05-28,3.893,Reconstruido (Ensamble: promedio simple)
-2015-05-29,3.475,Reconstruido (Ensamble: promedio simple)
-2015-05-30,2.802,Reconstruido (Ensamble: promedio simple)
-2015-05-31,2.391,Reconstruido (Ensamble: promedio simple)
+2015-05-01,3.369,Reconstruido (Ensamble: promedio simple)
+2015-05-02,3.765,Reconstruido (Ensamble: promedio simple)
+2015-05-03,4.059,Reconstruido (Ensamble: promedio simple)
+2015-05-04,4.218,Reconstruido (Ensamble: promedio simple)
+2015-05-05,4.17,Reconstruido (Ensamble: promedio simple)
+2015-05-06,4.121,Reconstruido (Ensamble: promedio simple)
+2015-05-07,4.196,Reconstruido (Ensamble: promedio simple)
+2015-05-08,4.265,Reconstruido (Ensamble: promedio simple)
+2015-05-09,4.276,Reconstruido (Ensamble: promedio simple)
+2015-05-10,4.295,Reconstruido (Ensamble: promedio simple)
+2015-05-11,4.304,Reconstruido (Ensamble: promedio simple)
+2015-05-12,4.286,Reconstruido (Ensamble: promedio simple)
+2015-05-13,4.245,Reconstruido (Ensamble: promedio simple)
+2015-05-14,4.292,Reconstruido (Ensamble: promedio simple)
+2015-05-15,4.301,Reconstruido (Ensamble: promedio simple)
+2015-05-16,4.299,Reconstruido (Ensamble: promedio simple)
+2015-05-17,4.356,Reconstruido (Ensamble: promedio simple)
+2015-05-18,5.128,Reconstruido (Ensamble: promedio simple)
+2015-05-19,4.661,Reconstruido (Ensamble: promedio simple)
+2015-05-20,4.666,Reconstruido (Ensamble: promedio simple)
+2015-05-21,4.874,Reconstruido (Ensamble: promedio simple)
+2015-05-22,5.225,Reconstruido (Ensamble: promedio simple)
+2015-05-23,4.337,Reconstruido (Ensamble: promedio simple)
+2015-05-24,4.044,Reconstruido (Ensamble: promedio simple)
+2015-05-25,4.352,Reconstruido (Ensamble: promedio simple)
+2015-05-26,4.17,Reconstruido (Ensamble: promedio simple)
+2015-05-27,4.065,Reconstruido (Ensamble: promedio simple)
+2015-05-28,3.927,Reconstruido (Ensamble: promedio simple)
+2015-05-29,3.469,Reconstruido (Ensamble: promedio simple)
+2015-05-30,2.778,Reconstruido (Ensamble: promedio simple)
+2015-05-31,2.362,Reconstruido (Ensamble: promedio simple)
 2015-06-01,2.231,Observado
 2015-06-02,2.231,Observado
 2015-06-03,2.231,Observado
@@ -2083,21 +2083,21 @@ Fecha,Caudal_m3s,Fuente
 2015-09-13,1.433,Observado
 2015-09-14,1.322,Observado
 2015-09-15,1.3,Observado
-2015-09-16,1.705,Reconstruido (Ensamble: promedio simple)
-2015-09-17,2.224,Reconstruido (Ensamble: promedio simple)
-2015-09-18,2.768,Reconstruido (Ensamble: promedio simple)
-2015-09-19,2.925,Reconstruido (Ensamble: promedio simple)
-2015-09-20,2.925,Reconstruido (Ensamble: promedio simple)
-2015-09-21,2.967,Reconstruido (Ensamble: promedio simple)
-2015-09-22,2.932,Reconstruido (Ensamble: promedio simple)
-2015-09-23,2.908,Reconstruido (Ensamble: promedio simple)
-2015-09-24,2.892,Reconstruido (Ensamble: promedio simple)
-2015-09-25,3.021,Reconstruido (Ensamble: promedio simple)
-2015-09-26,3.061,Reconstruido (Ensamble: promedio simple)
-2015-09-27,3.298,Reconstruido (Ensamble: promedio simple)
-2015-09-28,3.205,Reconstruido (Ensamble: promedio simple)
-2015-09-29,3.191,Reconstruido (Ensamble: promedio simple)
-2015-09-30,3.027,Reconstruido (Ensamble: promedio simple)
+2015-09-16,1.708,Reconstruido (Ensamble: promedio simple)
+2015-09-17,2.22,Reconstruido (Ensamble: promedio simple)
+2015-09-18,2.756,Reconstruido (Ensamble: promedio simple)
+2015-09-19,2.911,Reconstruido (Ensamble: promedio simple)
+2015-09-20,2.922,Reconstruido (Ensamble: promedio simple)
+2015-09-21,3.006,Reconstruido (Ensamble: promedio simple)
+2015-09-22,2.992,Reconstruido (Ensamble: promedio simple)
+2015-09-23,3.057,Reconstruido (Ensamble: promedio simple)
+2015-09-24,3.152,Reconstruido (Ensamble: promedio simple)
+2015-09-25,3.51,Reconstruido (Ensamble: promedio simple)
+2015-09-26,3.654,Reconstruido (Ensamble: promedio simple)
+2015-09-27,3.89,Reconstruido (Ensamble: promedio simple)
+2015-09-28,3.665,Reconstruido (Ensamble: promedio simple)
+2015-09-29,3.527,Reconstruido (Ensamble: promedio simple)
+2015-09-30,3.24,Reconstruido (Ensamble: promedio simple)
 2015-10-01,3.218,Observado
 2015-10-02,1.898,Observado
 2015-10-03,1.566,Observado
@@ -2189,7 +2189,7 @@ Fecha,Caudal_m3s,Fuente
 2015-12-28,1.566,Observado
 2015-12-29,1.566,Observado
 2015-12-30,1.566,Observado
-2015-12-31,1.387,Reconstruido (Ensamble: promedio simple)
+2015-12-31,1.4,Reconstruido (Ensamble: promedio simple)
 2016-01-01,1.3,Observado
 2016-01-02,1.3,Observado
 2016-01-03,1.3,Observado
@@ -2310,9 +2310,9 @@ Fecha,Caudal_m3s,Fuente
 2016-04-27,5.574,Observado
 2016-04-28,4.146,Observado
 2016-04-29,3.363,Observado
-2016-04-30,3.778,Reconstruido (Ensamble: promedio simple)
-2016-05-01,4.537,Reconstruido (Ensamble: promedio simple)
-2016-05-02,4.378,Reconstruido (Ensamble: promedio simple)
+2016-04-30,3.814,Reconstruido (Ensamble: promedio simple)
+2016-05-01,4.728,Reconstruido (Ensamble: promedio simple)
+2016-05-02,4.56,Reconstruido (Ensamble: promedio simple)
 2016-05-03,4.49,Observado
 2016-05-04,4.42,Observado
 2016-05-05,6.261,Observado
@@ -2587,34 +2587,34 @@ Fecha,Caudal_m3s,Fuente
 2017-01-29,5.109,Observado
 2017-01-30,5.095,Observado
 2017-01-31,5.058,Observado
-2017-02-01,4.959,Reconstruido (Ensamble: promedio simple)
-2017-02-02,4.568,Reconstruido (Ensamble: promedio simple)
-2017-02-03,4.42,Reconstruido (Ensamble: promedio simple)
-2017-02-04,4.264,Reconstruido (Ensamble: promedio simple)
-2017-02-05,4.165,Reconstruido (Ensamble: promedio simple)
-2017-02-06,4.011,Reconstruido (Ensamble: promedio simple)
-2017-02-07,3.913,Reconstruido (Ensamble: promedio simple)
-2017-02-08,3.846,Reconstruido (Ensamble: promedio simple)
-2017-02-09,3.889,Reconstruido (Ensamble: promedio simple)
-2017-02-10,3.963,Reconstruido (Ensamble: promedio simple)
-2017-02-11,3.971,Reconstruido (Ensamble: promedio simple)
-2017-02-12,4.032,Reconstruido (Ensamble: promedio simple)
-2017-02-13,4.048,Reconstruido (Ensamble: promedio simple)
-2017-02-14,4.076,Reconstruido (Ensamble: promedio simple)
-2017-02-15,4.06,Reconstruido (Ensamble: promedio simple)
-2017-02-16,4.069,Reconstruido (Ensamble: promedio simple)
-2017-02-17,4.17,Reconstruido (Ensamble: promedio simple)
-2017-02-18,4.271,Reconstruido (Ensamble: promedio simple)
-2017-02-19,4.154,Reconstruido (Ensamble: promedio simple)
-2017-02-20,4.446,Reconstruido (Ensamble: promedio simple)
-2017-02-21,4.442,Reconstruido (Ensamble: promedio simple)
-2017-02-22,4.916,Reconstruido (Ensamble: promedio simple)
-2017-02-23,5.256,Reconstruido (Ensamble: promedio simple)
-2017-02-24,4.321,Reconstruido (Ensamble: promedio simple)
-2017-02-25,5.183,Reconstruido (Ensamble: promedio simple)
-2017-02-26,4.988,Reconstruido (Ensamble: promedio simple)
-2017-02-27,4.906,Reconstruido (Ensamble: promedio simple)
-2017-02-28,4.929,Reconstruido (Ensamble: promedio simple)
+2017-02-01,4.795,Reconstruido (Ensamble: promedio simple)
+2017-02-02,4.454,Reconstruido (Ensamble: promedio simple)
+2017-02-03,4.347,Reconstruido (Ensamble: promedio simple)
+2017-02-04,4.254,Reconstruido (Ensamble: promedio simple)
+2017-02-05,4.213,Reconstruido (Ensamble: promedio simple)
+2017-02-06,4.141,Reconstruido (Ensamble: promedio simple)
+2017-02-07,4.074,Reconstruido (Ensamble: promedio simple)
+2017-02-08,3.976,Reconstruido (Ensamble: promedio simple)
+2017-02-09,3.971,Reconstruido (Ensamble: promedio simple)
+2017-02-10,3.997,Reconstruido (Ensamble: promedio simple)
+2017-02-11,3.956,Reconstruido (Ensamble: promedio simple)
+2017-02-12,3.955,Reconstruido (Ensamble: promedio simple)
+2017-02-13,3.925,Reconstruido (Ensamble: promedio simple)
+2017-02-14,3.917,Reconstruido (Ensamble: promedio simple)
+2017-02-15,3.821,Reconstruido (Ensamble: promedio simple)
+2017-02-16,3.823,Reconstruido (Ensamble: promedio simple)
+2017-02-17,3.892,Reconstruido (Ensamble: promedio simple)
+2017-02-18,3.968,Reconstruido (Ensamble: promedio simple)
+2017-02-19,3.867,Reconstruido (Ensamble: promedio simple)
+2017-02-20,4.116,Reconstruido (Ensamble: promedio simple)
+2017-02-21,4.129,Reconstruido (Ensamble: promedio simple)
+2017-02-22,4.54,Reconstruido (Ensamble: promedio simple)
+2017-02-23,4.874,Reconstruido (Ensamble: promedio simple)
+2017-02-24,4.02,Reconstruido (Ensamble: promedio simple)
+2017-02-25,4.879,Reconstruido (Ensamble: promedio simple)
+2017-02-26,4.705,Reconstruido (Ensamble: promedio simple)
+2017-02-27,4.795,Reconstruido (Ensamble: promedio simple)
+2017-02-28,4.636,Reconstruido (Ensamble: promedio simple)
 2017-03-01,4.71,Observado
 2017-03-02,4.49,Observado
 2017-03-03,4.42,Observado
@@ -2706,7 +2706,7 @@ Fecha,Caudal_m3s,Fuente
 2017-05-28,4.49,Observado
 2017-05-29,4.42,Observado
 2017-05-30,4.42,Observado
-2017-05-31,4.262,Reconstruido (Ensamble: promedio simple)
+2017-05-31,4.473,Reconstruido (Ensamble: promedio simple)
 2017-06-01,4.42,Observado
 2017-06-02,4.42,Observado
 2017-06-03,4.42,Observado
@@ -2921,37 +2921,37 @@ Fecha,Caudal_m3s,Fuente
 2017-12-29,4.42,Observado
 2017-12-30,4.42,Observado
 2017-12-31,4.42,Observado
-2018-01-01,5.14,Reconstruido (Ensamble: promedio simple)
-2018-01-02,4.978,Reconstruido (Ensamble: promedio simple)
-2018-01-03,4.418,Reconstruido (Ensamble: promedio simple)
-2018-01-04,4.252,Reconstruido (Ensamble: promedio simple)
-2018-01-05,4.144,Reconstruido (Ensamble: promedio simple)
-2018-01-06,4.149,Reconstruido (Ensamble: promedio simple)
-2018-01-07,4.05,Reconstruido (Ensamble: promedio simple)
-2018-01-08,3.96,Reconstruido (Ensamble: promedio simple)
-2018-01-09,4.429,Reconstruido (Ensamble: promedio simple)
-2018-01-10,4.296,Reconstruido (Ensamble: promedio simple)
-2018-01-11,3.979,Reconstruido (Ensamble: promedio simple)
-2018-01-12,4.729,Reconstruido (Ensamble: promedio simple)
-2018-01-13,3.92,Reconstruido (Ensamble: promedio simple)
-2018-01-14,5.118,Reconstruido (Ensamble: promedio simple)
-2018-01-15,4.839,Reconstruido (Ensamble: promedio simple)
-2018-01-16,4.627,Reconstruido (Ensamble: promedio simple)
-2018-01-17,4.592,Reconstruido (Ensamble: promedio simple)
-2018-01-18,4.001,Reconstruido (Ensamble: promedio simple)
-2018-01-19,3.979,Reconstruido (Ensamble: promedio simple)
-2018-01-20,3.836,Reconstruido (Ensamble: promedio simple)
-2018-01-21,3.767,Reconstruido (Ensamble: promedio simple)
-2018-01-22,3.677,Reconstruido (Ensamble: promedio simple)
-2018-01-23,3.663,Reconstruido (Ensamble: promedio simple)
-2018-01-24,3.596,Reconstruido (Ensamble: promedio simple)
-2018-01-25,3.49,Reconstruido (Ensamble: promedio simple)
-2018-01-26,3.431,Reconstruido (Ensamble: promedio simple)
-2018-01-27,3.183,Reconstruido (Ensamble: promedio simple)
-2018-01-28,3.348,Reconstruido (Ensamble: promedio simple)
-2018-01-29,2.886,Reconstruido (Ensamble: promedio simple)
-2018-01-30,2.84,Reconstruido (Ensamble: promedio simple)
-2018-01-31,2.649,Reconstruido (Ensamble: promedio simple)
+2018-01-01,4.961,Reconstruido (Ensamble: promedio simple)
+2018-01-02,4.84,Reconstruido (Ensamble: promedio simple)
+2018-01-03,4.35,Reconstruido (Ensamble: promedio simple)
+2018-01-04,4.24,Reconstruido (Ensamble: promedio simple)
+2018-01-05,4.128,Reconstruido (Ensamble: promedio simple)
+2018-01-06,4.134,Reconstruido (Ensamble: promedio simple)
+2018-01-07,4.052,Reconstruido (Ensamble: promedio simple)
+2018-01-08,4.012,Reconstruido (Ensamble: promedio simple)
+2018-01-09,4.448,Reconstruido (Ensamble: promedio simple)
+2018-01-10,4.314,Reconstruido (Ensamble: promedio simple)
+2018-01-11,3.974,Reconstruido (Ensamble: promedio simple)
+2018-01-12,4.73,Reconstruido (Ensamble: promedio simple)
+2018-01-13,3.857,Reconstruido (Ensamble: promedio simple)
+2018-01-14,4.991,Reconstruido (Ensamble: promedio simple)
+2018-01-15,4.648,Reconstruido (Ensamble: promedio simple)
+2018-01-16,4.412,Reconstruido (Ensamble: promedio simple)
+2018-01-17,4.351,Reconstruido (Ensamble: promedio simple)
+2018-01-18,3.75,Reconstruido (Ensamble: promedio simple)
+2018-01-19,3.708,Reconstruido (Ensamble: promedio simple)
+2018-01-20,3.572,Reconstruido (Ensamble: promedio simple)
+2018-01-21,3.49,Reconstruido (Ensamble: promedio simple)
+2018-01-22,3.41,Reconstruido (Ensamble: promedio simple)
+2018-01-23,3.363,Reconstruido (Ensamble: promedio simple)
+2018-01-24,3.338,Reconstruido (Ensamble: promedio simple)
+2018-01-25,3.257,Reconstruido (Ensamble: promedio simple)
+2018-01-26,3.215,Reconstruido (Ensamble: promedio simple)
+2018-01-27,3.001,Reconstruido (Ensamble: promedio simple)
+2018-01-28,3.199,Reconstruido (Ensamble: promedio simple)
+2018-01-29,2.789,Reconstruido (Ensamble: promedio simple)
+2018-01-30,2.755,Reconstruido (Ensamble: promedio simple)
+2018-01-31,2.552,Reconstruido (Ensamble: promedio simple)
 2018-02-01,2.63,Observado
 2018-02-02,2.63,Observado
 2018-02-03,2.63,Observado

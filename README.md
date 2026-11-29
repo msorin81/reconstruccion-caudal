@@ -15,10 +15,12 @@ Contiene los datos de entrada, los cuadernos de Python con todo el proceso (comp
 > **Versión v1.1-tesis (27 de noviembre de 2026).** Los resultados de deep learning de la versión v1.0 (NSE 0,93–0,99) tenían **fuga de datos**: la ventana de entrada incluía el caudal real del día que se debía reconstruir. Esta versión corrige la metodología (v3 → v4.2), compara todos los métodos con el mismo protocolo y publica las series reconstruidas con el modelo final. El flujo corregido, los resultados y la documentación están en [`dl_v4_2/`](dl_v4_2/). La versión v1.0 se conserva en la etiqueta `v1.0-tesis`.
 >
 > **Versión v1.2-tesis.** La aplicación web usa ahora el modelo final sin fuga, y en Totoró se restauraron 502 días con caudal medido que la limpieza original de los cuadernos había descartado (los días reconstruidos pasan de 256 a 73; las métricas de validación no cambian).
+>
+> **Versión v1.3-tesis (29 de noviembre de 2026).** Tras una segunda revisión externa, una auditoría de fuga ([`dl_v4_2/auditoria_fuga_validacion.py`](dl_v4_2/auditoria_fuga_validacion.py)) altera el caudal de todos los días ocultos y reconstruye todo lo que ve el modelo. Encontró que el escalador del canal de caudal tomaba su rango de toda la serie, incluidos los días ocultos; se corrigió (solo días visibles), el relleno de entrenamiento pasó a usar la climatología sin el propio día y el ensamble usa ahora una **regla única** (promedio 50/50) en las tres estaciones. La auditoría da 0,000000 y, al repetir las nueve validaciones, el NSE cambió menos de 0,01.
 
 ## Resultados principales
 
-El modelo final es un **ensamble híbrido** de la red recurrente v4.2 (relleno amortiguado + corrección con BiLSTM o CNN-BiLSTM) y el método de árboles sin fuga (IterativeImputer + XGBoost). Fue el mejor método en las tres estaciones con el mismo protocolo de evaluación: validación cruzada de 10 particiones, ocultando días al azar en toda la serie, como en el cuaderno de árboles.
+El modelo final es un **ensamble híbrido** de la red recurrente v4.2 (relleno amortiguado + corrección con BiLSTM o CNN-BiLSTM) y el método de árboles sin fuga (IterativeImputer + XGBoost). Se combinan con una regla única en las tres estaciones (promedio 50/50 en log(1+Q)) y se evalúan con validación cruzada de 10 particiones, ocultando días al azar en toda la serie, como en el cuaderno de árboles.
 
 NSE con todos los días (E1 = días sueltos, E2 = vacíos de hasta 3 días, E3 = vacíos de hasta 100 días):
 
@@ -26,9 +28,9 @@ NSE con todos los días (E1 = días sueltos, E2 = vacíos de hasta 3 días, E3 =
 |---|---|---:|---:|---:|---:|---:|---:|
 | Buga | Ensamble 50/50 (BiLSTM + árboles) | 0.49 | 0.48 | 0.26 | **0.41** | 0.33 | 0.33 |
 | Santander de Quilichao | Ensamble 50/50 (CNN-BiLSTM + árboles) | 0.66 | 0.60 | 0.10 | **0.45** | 0.40 | 0.34 |
-| Totoró | Ensamble selección por distancia (CNN-BiLSTM + árboles) | 0.77 | 0.71 | 0.32 | **0.60** | 0.59 | 0.52 |
+| Totoró | Ensamble 50/50 (CNN-BiLSTM + árboles) | 0.78 | 0.71 | 0.30 | **0.59** | 0.59 | 0.51 |
 
-El desempeño depende del periodo y de la calidad del registro: en 2016–2018 el modelo final de Buga alcanza NSE 0.75 en días sueltos; excluyendo picos aislados de un día (criterio fijado de antemano), Santander alcanza 0.75 y Totoró 0.79. En vacíos largos el desempeño es bajo en todas las estaciones. Las tablas completas están en [`dl_v4_2/resultados/tabla_resultados_finales.xlsx`](dl_v4_2/resultados/tabla_resultados_finales.xlsx) y la explicación en [`dl_v4_2/documentacion/`](dl_v4_2/documentacion/).
+El desempeño depende del periodo y de la calidad del registro: en 2016–2018 el modelo final de Buga alcanza NSE 0.74 en días sueltos; excluyendo picos aislados de un día (criterio fijado de antemano), Santander alcanza 0.74 y Totoró 0.79. Son valores del mismo modelo final con una condición declarada, no máximos escogidos entre métodos. En vacíos largos el desempeño es bajo en todas las estaciones. Las tablas completas están en [`dl_v4_2/resultados/tabla_resultados_finales.xlsx`](dl_v4_2/resultados/tabla_resultados_finales.xlsx) y la explicación en [`dl_v4_2/documentacion/`](dl_v4_2/documentacion/).
 
 Los cuadernos de árboles (`01_ml_comparacion_*`) siguen siendo válidos: evalúan días sueltos, donde su NSE es 0.54–0.79. Los modelos ML usan 31 features de ingeniería por fila (lags, leads, interacciones, codificación cíclica) dentro de `IterativeImputer`, optimizados con `RandomizedSearchCV`.
 
@@ -112,7 +114,7 @@ La aplicación permite cargar un archivo con variables climáticas diarias y obt
 
 El código fuente es [`app_reconstruccion.py`](app_reconstruccion.py) y los modelos que usa están en [`modelos/`](modelos/).
 
-Con el **modelo preentrenado**, la aplicación reproduce la reconstrucción de la tesis y muestra el NSE validado sin fuga de cada estación (días aislados: Buga 0,49, Santander 0,66, Totoró 0,77; mejor resultado válido: 0,75, 0,75 y 0,79 con su condición). Al **entrenar un modelo nuevo**, oculta alrededor del 10 % de los días observados y reporta el NSE, el KGE y el MAE de la red, de los árboles y del ensamble sobre esos días. En ambos casos verifica que la entrada de cada día no dependa de su propio caudal.
+Con el **modelo preentrenado**, la aplicación reproduce la reconstrucción de la tesis y muestra el NSE validado sin fuga de cada estación (días aislados: Buga 0,49, Santander 0,66, Totoró 0,78; con condición declarada: 0,74, 0,74 y 0,79). Al **entrenar un modelo nuevo**, oculta alrededor del 10 % de los días observados y reporta el NSE, el KGE y el MAE de la red, de los árboles y del ensamble sobre esos días. En ambos casos verifica que la entrada de cada día no dependa de su propio caudal.
 
 ## Video explicativo
 

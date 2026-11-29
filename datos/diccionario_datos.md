@@ -50,8 +50,7 @@ Valores posibles de `Fuente`:
 | Valor | Significado |
 |---|---|
 | `Observado` | Caudal medido por el IDEAM, sin modificar |
-| `Reconstruido (Ensamble: promedio simple)` | Caudal estimado por el modelo final (50 % red v4.2 + 50 % árboles) en Buga y Santander |
-| `Reconstruido (Ensamble: selección por distancia)` | Caudal estimado por el modelo final en Totoró (árboles si el día tiene un observado a 1 día; red v4.2 si no) |
+| `Reconstruido (Ensamble: promedio simple)` | Caudal estimado por el modelo final (50 % red v4.2 + 50 % árboles, en log(1+Q)); regla única en las tres estaciones |
 | `No reconstruido (más largo que N días)` | Día dentro de un vacío más largo que el umbral de la estación (Buga y Totoró 100 días, Santander 30 días); `Caudal_m3s` queda vacío |
 | `No reconstruido (vacío al inicio/final de la serie)` | Vacío sin caudal observado antes o después (por ejemplo, Buga después de octubre de 2018); no se extrapola |
 | `No reconstruido (sin ventana completa)` | Día del vacío demasiado cerca del borde de la serie para formar la ventana de 23 días |
@@ -85,7 +84,7 @@ Integran las variables climáticas normalizadas con la serie de caudal reconstru
 | Santander | 4 383 | 2 729 (62,3%) | 4 357 (99,4%) | 2 724 | 5 | 1 654 |
 | Totoró | 4 017 | 3 652 (90,9%) | 1 213 (30,2%) | 3 579 | 73 | 365 |
 
-Cifras de la versión v1.2. En Totoró, los 3 579 observados incluyen 502 días con caudal medido que la limpieza original había descartado (filas con variables climáticas faltantes); por eso en esos días el dataset completo no tiene variables climáticas.
+Cifras de la versión v1.3 (iguales a la v1.2 en número de días). En Totoró, los 3 579 observados incluyen 502 días con caudal medido que la limpieza original había descartado (filas con variables climáticas faltantes); por eso en esos días el dataset completo no tiene variables climáticas.
 
 ## Hiperparámetros (`resultados/hiperparametros/`)
 

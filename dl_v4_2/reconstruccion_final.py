@@ -22,13 +22,18 @@ Qué reúne (lo que funcionó en las estaciones)
   De la validación con el protocolo del notebook de árboles (Santander):
     · Ensamble 50 % red + 50 % árboles (XGBoost estricto): el más consistente en Santander.
 
-Regla de decisión (fijada ANTES de ver los resultados de Buga y Totoró)
-  Candidatos: ensamble promedio simple, ensamble selección por distancia, red v4.2 sola,
-  ML estricto, interpolación lineal y relleno amortiguado. Se elige el de mayor NSE
-  medio en E1, E2 y E3 de validacion_cruzada_{E1,E2,E3}_{ESTACION}.xlsx.
-  Se excluyen: "ML notebook" (sus rezagos dejan pasar el caudal de días ocultos) y
-  "pesos por distancia" (requiere estimar pesos y no superó al promedio simple).
-  Si no existen los archivos de validación se usa el ensamble promedio simple.
+Regla del método (CAMBIO 29-nov-2026, tras la revisión externa)
+  Regla ÚNICA para las tres estaciones: ensamble promedio simple (50 % red + 50 % árboles,
+  en log1p). Antes se elegía por estación el candidato de mayor NSE medio en la misma
+  validación cruzada que se reporta (sesgo de selección y un grado de libertad extra: el
+  umbral de 1 día de la selección por distancia). En Totoró ambas reglas empataban (0,597).
+  La tabla de candidatos se sigue exportando (hoja Decision) solo como referencia.
+
+Correcciones de la auditoría de fuga (29-nov-2026), iguales a validacion_cruzada_ensamble.py
+  A. Escalador del canal de caudal ajustado solo con días visibles (sin los de EarlyStopping).
+  B. Climatología del entrenamiento sin los días de EarlyStopping y, para cada muestra,
+     sin su propio día (leave-one-out). La reconstrucción usa la climatología de todos
+     los observados (los días reconstruidos no tienen caudal).
 
 Por qué no hay fuga de datos
   · Solo se reconstruyen días SIN caudal observado: no existe un valor que pueda filtrarse.
@@ -110,12 +115,12 @@ if len(tablas) == 3:
     decision = pd.DataFrame(tablas).reindex(CANDIDATOS)
     decision["NSE medio (E1, E2, E3)"] = decision[["E1", "E2", "E3"]].mean(axis=1)
     decision = decision.sort_values("NSE medio (E1, E2, E3)", ascending=False)
-    METODO = decision.index[0]
-    origen_decision = "validación cruzada de la estación (protocolo del notebook de árboles)"
+    METODO = "Ensamble: promedio simple"            # regla única (no se elige con la validación)
+    origen_decision = "regla única para las tres estaciones; tabla de validación solo como referencia"
 else:
     decision = pd.DataFrame({"nota": ["No hay archivos de validación cruzada completos"]})
     METODO = "Ensamble: promedio simple"
-    origen_decision = "por defecto (faltan validacion_cruzada_E1/E2/E3); validado en Santander"
+    origen_decision = "regla única para las tres estaciones"
 print("\nDecisión del método:")
 print(decision.round(4).to_string())
 print(f"→ Método elegido: {METODO}  [{origen_decision}]", flush=True)
@@ -156,8 +161,56 @@ DIST = np.minimum(np.where(jj > 0, IDX_REC - pv[np.clip(jj - 1, 0, len(pv) - 1)]
                   np.where(jj < len(pv), pv[np.clip(jj, 0, len(pv) - 1)] - IDX_REC, 10**6))
 
 # ── 4. Predicciones de cada componente ──────────────────────────────────────
-sx = MinMaxScaler().fit(g["ARR"]); sp = MinMaxScaler().fit(g["PEXT"])
-g["fijar_climatologia"](N)                         # climatología con todos los observados
+# Máscara de EarlyStopping: 10 % de los días observados en bloques de 1–3 días
+rng = np.random.default_rng(2026)
+es_mask = np.zeros(N, bool)
+k = int(IDX_OBS[0])
+while k <= IDX_OBS[-1]:
+    largo = int(rng.integers(1, 4))
+    if rng.random() < 0.10:
+        es_mask[k:k + largo] = True
+    k += largo
+es_mask &= OBS
+DOY = g["DOY"]
+_D = np.arange(1, 367)
+_CIRC = np.abs(_D[:, None] - _D[None, :]); _CIRC = np.minimum(_CIRC, 366 - _CIRC) <= 15
+
+
+def climatologia_sin(ocultos):
+    m = OBS & ~ocultos
+    s_ = pd.Series(QLOG[m]).groupby(DOY[m]).mean().reindex(range(1, 367)).interpolate(limit_direction="both")
+    v = np.concatenate([s_.values[-15:], s_.values, s_.values[:15]])
+    return pd.Series(v).rolling(31, center=True).mean().values[15:-15][DOY - 1]
+
+
+def secuencias_loo(idx, sx, sp, ocultos_clim, ocultos=None, modo="t", rng=None):
+    """Relleno de cada muestra con la climatología sin su propio día (CORRECCIÓN B)."""
+    m = OBS & ~ocultos_clim
+    S = pd.Series(QLOG[m]).groupby(DOY[m]).sum().reindex(_D, fill_value=0.0).values
+    n = pd.Series(QLOG[m]).groupby(DOY[m]).count().reindex(_D, fill_value=0).values
+    clim0 = g["CLIM"]; Xs, bs = [], []
+    try:
+        for i in idx:
+            d = DOY[i] - 1
+            if not m[i]:
+                g["CLIM"] = clim0
+            elif n[d] >= 2:
+                delta = (S[d] - QLOG[i]) / (n[d] - 1) - S[d] / n[d]
+                g["CLIM"] = clim0 + _CIRC[d][DOY - 1] * delta / 31
+            else:
+                oc = ocultos_clim.copy(); oc[i] = True
+                g["CLIM"] = climatologia_sin(oc)
+            X_, b_ = g["construir_secuencias_v4"](np.array([i]), sx, sp, ocultos=ocultos, modo=modo, rng=rng)
+            Xs.append(X_); bs.append(b_)
+    finally:
+        g["CLIM"] = clim0
+    return np.concatenate(Xs), np.concatenate(bs)
+
+
+_a = g["ARR"].copy(); _vis = OBS & ~es_mask
+_a[~_vis, 0] = np.mean(QLOG[_vis])
+sx = MinMaxScaler().fit(_a); sp = MinMaxScaler().fit(g["PEXT"])          # CORRECCIÓN A
+g["fijar_climatologia"](N)                         # reconstrucción: climatología con todos los observados
 p = {}
 p["Interpolación lineal"] = g["interpolacion_ventana"](IDX_REC)
 X_rec, b_rec = g["construir_secuencias_v4"](IDX_REC, sx, sp)
@@ -166,27 +219,20 @@ p["Relleno amortiguado (sin red)"] = b_rec
 # La red y el método de árboles se calculan siempre: así la serie trae ambas predicciones
 # y su dispersión (indicador de incertidumbre), aunque el método elegido use solo uno.
 if True:
-    rng = np.random.default_rng(2026)
-    # EarlyStopping: 10 % de los días observados en bloques de 1–3 días, ocultos en TODAS las entradas
-    es_mask = np.zeros(N, bool)
-    k = int(IDX_OBS[0])
-    while k <= IDX_OBS[-1]:
-        largo = int(rng.integers(1, 4))
-        if rng.random() < 0.10:
-            es_mask[k:k + largo] = True
-        k += largo
-    es_mask &= OBS
+    clim_rec = g["CLIM"]
+    g["CLIM"] = climatologia_sin(es_mask)          # entrenamiento: sin los días de EarlyStopping
     i_es = IDX_OBS[es_mask[IDX_OBS]]
     i_tr = IDX_OBS[~es_mask[IDX_OBS]]     # los días de EarlyStopping están ocultos en todas las entradas
     r2 = np.random.default_rng(42); Xs, bs, ys = [], [], []
     for modo in g["MODOS_ENTRENAMIENTO"]:
-        X_, b_ = g["construir_secuencias_v4"](i_tr, sx, sp, ocultos=es_mask, modo=modo, rng=r2)
+        X_, b_ = secuencias_loo(i_tr, sx, sp, es_mask, ocultos=es_mask, modo=modo, rng=r2)   # CORRECCIÓN B
         Xs.append(X_); bs.append(b_); ys.append(QLOG[i_tr])
     X_tr, b_tr, yl = np.concatenate(Xs), np.concatenate(bs), np.concatenate(ys)
     sr = MinMaxScaler().fit((yl - b_tr).reshape(-1, 1))
     y_tr = sr.transform((yl - b_tr).reshape(-1, 1)).ravel()
     X_es, b_es = g["construir_secuencias_v4"](i_es, sx, sp, ocultos=es_mask)
     y_es = sr.transform((QLOG[i_es] - b_es).reshape(-1, 1)).ravel()
+    g["CLIM"] = clim_rec
     hp = g["HP_OPTIMOS"][ARQ]
     tf.keras.backend.clear_session(); tf.keras.utils.set_random_seed(42)
     if ARQ == "CNN_BiLSTM_v2":
@@ -202,6 +248,11 @@ if True:
                 callbacks=[EarlyStopping(monitor="val_loss", patience=25, restore_best_weights=True),
                            ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=12, min_lr=1e-6)])
     red.save(f"modelo_final_{ARQ}_{ESTACION}.keras")
+    json.dump(dict(estacion=ESTACION, arquitectura=ARQ, features=g["FEATURES_V2"], features_p=g["FEATURES_P"],
+                   sx_min=sx.min_.tolist(), sx_scale=sx.scale_.tolist(), sp_min=sp.min_.tolist(),
+                   sp_scale=sp.scale_.tolist(), sr_min=sr.min_.tolist(), sr_scale=sr.scale_.tolist(),
+                   tau_dias=g["TAU_DIAS"], ext_dias=g["EXT_DIAS"], window=g["WINDOW"], horizon=g["HORIZON"]),
+              open(f"escaladores_final_{ESTACION}.json", "w", encoding="utf-8"), indent=1)
     p[NOMBRE_RED] = b_rec + sr.inverse_transform(red.predict(X_rec, batch_size=512, verbose=0).reshape(-1, 1)).ravel()
     print(f"Red final entrenada: {len(h.history['loss'])} épocas, {(time.time() - t0) / 60:.1f} min", flush=True)
 

@@ -6,13 +6,13 @@ Autor: Oscar Mauricio Montaño Bolaños · Noviembre de 2026
 
 ## Modelo final
 
-En las tres estaciones el modelo final es un **ensamble híbrido**: la red v4.2 (relleno amortiguado + corrección con red recurrente) combinada con el método de árboles sin fuga (IterativeImputer + XGBoost).
+En las tres estaciones el modelo final es un **ensamble híbrido**: la red v4.2 (relleno amortiguado + corrección con red recurrente) combinada con el método de árboles sin fuga (IterativeImputer + XGBoost) con una regla única: promedio 50/50 en log(1+Q).
 
 | Estación | Modelo final | Red | NSE medio E1–E3* | Umbral de reconstrucción | Días reconstruidos |
 |---|---|---|---|---|---|
-| Buga | Ensamble 50 % red + 50 % árboles | BiLSTM | 0,410 | 100 días | 126 |
-| Santander | Ensamble 50 % red + 50 % árboles | CNN-BiLSTM | 0,454 | 30 días | 5 |
-| Totoró | Ensamble selección por distancia | CNN-BiLSTM | 0,597 | 100 días | 73 |
+| Buga | Ensamble 50 % red + 50 % árboles | BiLSTM | 0,407 | 100 días | 126 |
+| Santander | Ensamble 50 % red + 50 % árboles | CNN-BiLSTM | 0,453 | 30 días | 5 |
+| Totoró | Ensamble 50 % red + 50 % árboles | CNN-BiLSTM | 0,594 | 100 días | 73 |
 
 \* Validación cruzada de 10 particiones con el protocolo del notebook de árboles. E1 = días sueltos, E2 = vacíos de hasta 3 días, E3 = vacíos de hasta 100 días.
 
@@ -22,6 +22,9 @@ En las tres estaciones el modelo final es un **ensamble híbrido**: la red v4.2 
 ├── reconstruccion_final.py          ← paso 3: reconstrucción final de una estación
 ├── consolidar_resultados.py         ← paso 4: tablas consolidadas (oficial y mejores NSE válidos)
 ├── restaurar_observados.py          ← restaura caudales medidos descartados por la limpieza (lo llama el paso 3)
+├── auditoria_fuga_validacion.py     ← prueba de perturbación completa de la validación cruzada (debe dar 0,000000)
+├── exportar_escaladores.py          ← modelos y escaladores para la aplicación
+├── actualizar_csv_repositorio.py    ← actualiza datos/reconstruidos/ desde las series finales
 ├── Buga/ · Santander/ · Totoro/
 │   ├── 2026-11-26-DL_v4_2_<estación>.ipynb   ← paso 1: red v4.2, protocolo A (bloque final)
 │   ├── 2026-11-26-DL_v4_1_<estación>.ipynb   ← (Buga y Totoró) evidencia de la arquitectura elegida
@@ -81,14 +84,15 @@ Requisitos: Python 3.12, TensorFlow 2.21, scikit-learn 1.5, xgboost, pandas, ope
 - **Prueba de perturbación** en el PASO 4 de cada notebook: al alterar el caudal real del día *t*, su entrada no cambia (diferencia 0,000000); si cambiara, la ejecución se detiene.
 - Las máscaras de evaluación ocultan el caudal en **todas** las ventanas antes de predecir.
 - El método de árboles calcula sus rezagos **después** de ocultar los días.
-- El modelo final se elige con validación cruzada sobre días observados, con una regla fijada de antemano; los días reconstruidos nunca intervienen.
+- **Auditoría de fuga** (`auditoria_fuga_validacion.py`): altera el caudal de todos los días ocultos de un pliegue y reconstruye climatología, escaladores, relleno, distancias, ventanas, objetivo residual y matriz de árboles. Da 0,000000 en todos los componentes. Encontró y se corrigió que el escalador del canal de caudal usaba el rango de los días ocultos; además, el relleno de entrenamiento usa la climatología sin el propio día (leave-one-out). Efecto en el NSE: menos de 0,01.
+- El ensamble usa una regla única en las tres estaciones (promedio 50/50), no la de mayor NSE en la misma validación que se reporta. La arquitectura de cada estación se eligió con un criterio fijado de antemano aplicado al protocolo A, cuyos días también se evalúan en el protocolo B (sesgo pequeño: las arquitecturas difieren en 0,02 NSE o menos en E1 y E2). Los días reconstruidos nunca intervienen.
 - `reconstruccion_final.py` comprueba que ningún valor observado cambió y que solo se escribieron días que eran vacíos reales.
 
 ## Limitaciones
 
 - Los hiperparámetros de las redes vienen de la búsqueda Hyperband de la v2; no se repitió la búsqueda.
 - En el protocolo A los bloques de prueba están anidados; se reportan por división.
-- Los vacíos largos se reconstruyen con desempeño bajo (NSE 0,10–0,32).
+- Los vacíos largos se reconstruyen con desempeño bajo (NSE 0,10–0,30).
 - Buga 2010 y Santander tienen picos aislados de un día que deben verificarse con IDEAM; el análisis de sensibilidad está en `tabla_resultados_finales.xlsx`.
 - Santander reconstruye solo 5 días con el umbral de 30 días.
 

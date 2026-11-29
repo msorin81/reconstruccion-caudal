@@ -340,7 +340,7 @@ Fecha,Caudal_m3s,Fuente
 2005-12-05,1.648,Observado
 2005-12-06,2.056,Observado
 2005-12-07,2.44,Observado
-2005-12-08,1.611,Reconstruido (Ensamble: selección por distancia)
+2005-12-08,1.436,Reconstruido (Ensamble: promedio simple)
 2005-12-09,1.725,Observado
 2005-12-10,1.65,Observado
 2005-12-11,1.725,Observado
@@ -1306,7 +1306,7 @@ Fecha,Caudal_m3s,Fuente
 2008-07-28,0.993,Observado
 2008-07-29,0.965,Observado
 2008-07-30,1.048,Observado
-2008-07-31,1.009,Reconstruido (Ensamble: selección por distancia)
+2008-07-31,1.026,Reconstruido (Ensamble: promedio simple)
 2008-08-01,0.965,Observado
 2008-08-02,0.938,Observado
 2008-08-03,0.883,Observado
@@ -1424,7 +1424,7 @@ Fecha,Caudal_m3s,Fuente
 2008-11-23,1.725,Observado
 2008-11-24,1.95,Observado
 2008-11-25,2.977,Observado
-2008-11-26,4.069,Reconstruido (Ensamble: selección por distancia)
+2008-11-26,3.754,Reconstruido (Ensamble: promedio simple)
 2008-11-27,4.085,Observado
 2008-11-28,3.05,Observado
 2008-11-29,2.955,Observado
@@ -1455,70 +1455,70 @@ Fecha,Caudal_m3s,Fuente
 2008-12-24,2.67,Observado
 2008-12-25,2.527,Observado
 2008-12-26,3.165,Observado
-2008-12-27,2.27,Reconstruido (Ensamble: selección por distancia)
-2008-12-28,3.199,Reconstruido (Ensamble: selección por distancia)
-2008-12-29,2.844,Reconstruido (Ensamble: selección por distancia)
-2008-12-30,2.545,Reconstruido (Ensamble: selección por distancia)
-2008-12-31,2.247,Reconstruido (Ensamble: selección por distancia)
-2009-01-01,2.012,Reconstruido (Ensamble: selección por distancia)
-2009-01-02,1.852,Reconstruido (Ensamble: selección por distancia)
-2009-01-03,1.734,Reconstruido (Ensamble: selección por distancia)
-2009-01-04,1.67,Reconstruido (Ensamble: selección por distancia)
-2009-01-05,1.639,Reconstruido (Ensamble: selección por distancia)
-2009-01-06,1.608,Reconstruido (Ensamble: selección por distancia)
-2009-01-07,1.589,Reconstruido (Ensamble: selección por distancia)
-2009-01-08,1.551,Reconstruido (Ensamble: selección por distancia)
-2009-01-09,1.469,Reconstruido (Ensamble: selección por distancia)
-2009-01-10,1.401,Reconstruido (Ensamble: selección por distancia)
-2009-01-11,1.353,Reconstruido (Ensamble: selección por distancia)
-2009-01-12,1.32,Reconstruido (Ensamble: selección por distancia)
-2009-01-13,1.329,Reconstruido (Ensamble: selección por distancia)
-2009-01-14,1.356,Reconstruido (Ensamble: selección por distancia)
-2009-01-15,1.368,Reconstruido (Ensamble: selección por distancia)
-2009-01-16,1.335,Reconstruido (Ensamble: selección por distancia)
-2009-01-17,1.303,Reconstruido (Ensamble: selección por distancia)
-2009-01-18,1.272,Reconstruido (Ensamble: selección por distancia)
-2009-01-19,1.239,Reconstruido (Ensamble: selección por distancia)
-2009-01-20,1.232,Reconstruido (Ensamble: selección por distancia)
-2009-01-21,1.23,Reconstruido (Ensamble: selección por distancia)
-2009-01-22,1.235,Reconstruido (Ensamble: selección por distancia)
-2009-01-23,1.244,Reconstruido (Ensamble: selección por distancia)
-2009-01-24,1.237,Reconstruido (Ensamble: selección por distancia)
-2009-01-25,1.238,Reconstruido (Ensamble: selección por distancia)
-2009-01-26,1.243,Reconstruido (Ensamble: selección por distancia)
-2009-01-27,1.231,Reconstruido (Ensamble: selección por distancia)
-2009-01-28,1.207,Reconstruido (Ensamble: selección por distancia)
-2009-01-29,1.168,Reconstruido (Ensamble: selección por distancia)
-2009-01-30,1.119,Reconstruido (Ensamble: selección por distancia)
-2009-01-31,1.076,Reconstruido (Ensamble: selección por distancia)
-2009-02-01,1.041,Reconstruido (Ensamble: selección por distancia)
-2009-02-02,0.994,Reconstruido (Ensamble: selección por distancia)
-2009-02-03,0.959,Reconstruido (Ensamble: selección por distancia)
-2009-02-04,0.93,Reconstruido (Ensamble: selección por distancia)
-2009-02-05,0.904,Reconstruido (Ensamble: selección por distancia)
-2009-02-06,0.824,Reconstruido (Ensamble: selección por distancia)
-2009-02-07,0.754,Reconstruido (Ensamble: selección por distancia)
-2009-02-08,0.659,Reconstruido (Ensamble: selección por distancia)
-2009-02-09,0.629,Reconstruido (Ensamble: selección por distancia)
-2009-02-10,0.682,Reconstruido (Ensamble: selección por distancia)
-2009-02-11,0.775,Reconstruido (Ensamble: selección por distancia)
-2009-02-12,0.917,Reconstruido (Ensamble: selección por distancia)
-2009-02-13,1.093,Reconstruido (Ensamble: selección por distancia)
-2009-02-14,1.264,Reconstruido (Ensamble: selección por distancia)
-2009-02-15,1.415,Reconstruido (Ensamble: selección por distancia)
-2009-02-16,1.531,Reconstruido (Ensamble: selección por distancia)
-2009-02-17,1.589,Reconstruido (Ensamble: selección por distancia)
-2009-02-18,1.587,Reconstruido (Ensamble: selección por distancia)
-2009-02-19,1.525,Reconstruido (Ensamble: selección por distancia)
-2009-02-20,1.433,Reconstruido (Ensamble: selección por distancia)
-2009-02-21,1.32,Reconstruido (Ensamble: selección por distancia)
-2009-02-22,1.239,Reconstruido (Ensamble: selección por distancia)
-2009-02-23,1.164,Reconstruido (Ensamble: selección por distancia)
-2009-02-24,1.115,Reconstruido (Ensamble: selección por distancia)
-2009-02-25,1.074,Reconstruido (Ensamble: selección por distancia)
-2009-02-26,1.058,Reconstruido (Ensamble: selección por distancia)
-2009-02-27,1.06,Reconstruido (Ensamble: selección por distancia)
-2009-02-28,1.224,Reconstruido (Ensamble: selección por distancia)
+2008-12-27,2.876,Reconstruido (Ensamble: promedio simple)
+2008-12-28,2.5,Reconstruido (Ensamble: promedio simple)
+2008-12-29,2.212,Reconstruido (Ensamble: promedio simple)
+2008-12-30,1.811,Reconstruido (Ensamble: promedio simple)
+2008-12-31,1.654,Reconstruido (Ensamble: promedio simple)
+2009-01-01,1.599,Reconstruido (Ensamble: promedio simple)
+2009-01-02,1.522,Reconstruido (Ensamble: promedio simple)
+2009-01-03,1.472,Reconstruido (Ensamble: promedio simple)
+2009-01-04,1.368,Reconstruido (Ensamble: promedio simple)
+2009-01-05,1.422,Reconstruido (Ensamble: promedio simple)
+2009-01-06,1.417,Reconstruido (Ensamble: promedio simple)
+2009-01-07,1.423,Reconstruido (Ensamble: promedio simple)
+2009-01-08,1.409,Reconstruido (Ensamble: promedio simple)
+2009-01-09,1.389,Reconstruido (Ensamble: promedio simple)
+2009-01-10,1.331,Reconstruido (Ensamble: promedio simple)
+2009-01-11,1.289,Reconstruido (Ensamble: promedio simple)
+2009-01-12,1.271,Reconstruido (Ensamble: promedio simple)
+2009-01-13,1.228,Reconstruido (Ensamble: promedio simple)
+2009-01-14,1.276,Reconstruido (Ensamble: promedio simple)
+2009-01-15,1.214,Reconstruido (Ensamble: promedio simple)
+2009-01-16,1.335,Reconstruido (Ensamble: promedio simple)
+2009-01-17,1.346,Reconstruido (Ensamble: promedio simple)
+2009-01-18,1.261,Reconstruido (Ensamble: promedio simple)
+2009-01-19,1.25,Reconstruido (Ensamble: promedio simple)
+2009-01-20,1.248,Reconstruido (Ensamble: promedio simple)
+2009-01-21,1.221,Reconstruido (Ensamble: promedio simple)
+2009-01-22,1.154,Reconstruido (Ensamble: promedio simple)
+2009-01-23,1.2,Reconstruido (Ensamble: promedio simple)
+2009-01-24,1.28,Reconstruido (Ensamble: promedio simple)
+2009-01-25,1.245,Reconstruido (Ensamble: promedio simple)
+2009-01-26,1.22,Reconstruido (Ensamble: promedio simple)
+2009-01-27,1.188,Reconstruido (Ensamble: promedio simple)
+2009-01-28,1.166,Reconstruido (Ensamble: promedio simple)
+2009-01-29,1.183,Reconstruido (Ensamble: promedio simple)
+2009-01-30,1.134,Reconstruido (Ensamble: promedio simple)
+2009-01-31,1.07,Reconstruido (Ensamble: promedio simple)
+2009-02-01,1.129,Reconstruido (Ensamble: promedio simple)
+2009-02-02,1.072,Reconstruido (Ensamble: promedio simple)
+2009-02-03,1.047,Reconstruido (Ensamble: promedio simple)
+2009-02-04,1.053,Reconstruido (Ensamble: promedio simple)
+2009-02-05,1.016,Reconstruido (Ensamble: promedio simple)
+2009-02-06,0.972,Reconstruido (Ensamble: promedio simple)
+2009-02-07,0.931,Reconstruido (Ensamble: promedio simple)
+2009-02-08,0.868,Reconstruido (Ensamble: promedio simple)
+2009-02-09,0.805,Reconstruido (Ensamble: promedio simple)
+2009-02-10,0.932,Reconstruido (Ensamble: promedio simple)
+2009-02-11,0.952,Reconstruido (Ensamble: promedio simple)
+2009-02-12,0.972,Reconstruido (Ensamble: promedio simple)
+2009-02-13,1.344,Reconstruido (Ensamble: promedio simple)
+2009-02-14,1.448,Reconstruido (Ensamble: promedio simple)
+2009-02-15,2.26,Reconstruido (Ensamble: promedio simple)
+2009-02-16,2.047,Reconstruido (Ensamble: promedio simple)
+2009-02-17,1.576,Reconstruido (Ensamble: promedio simple)
+2009-02-18,1.6,Reconstruido (Ensamble: promedio simple)
+2009-02-19,1.614,Reconstruido (Ensamble: promedio simple)
+2009-02-20,1.371,Reconstruido (Ensamble: promedio simple)
+2009-02-21,1.299,Reconstruido (Ensamble: promedio simple)
+2009-02-22,1.151,Reconstruido (Ensamble: promedio simple)
+2009-02-23,1.136,Reconstruido (Ensamble: promedio simple)
+2009-02-24,1.143,Reconstruido (Ensamble: promedio simple)
+2009-02-25,1.053,Reconstruido (Ensamble: promedio simple)
+2009-02-26,1.053,Reconstruido (Ensamble: promedio simple)
+2009-02-27,1.068,Reconstruido (Ensamble: promedio simple)
+2009-02-28,1.143,Reconstruido (Ensamble: promedio simple)
 2009-03-01,1.158,Observado
 2009-03-02,1.158,Observado
 2009-03-03,1.13,Observado
@@ -1967,13 +1967,13 @@ Fecha,Caudal_m3s,Fuente
 2010-05-20,0.668,Observado
 2010-05-21,0.64,Observado
 2010-05-22,0.696,Observado
-2010-05-23,0.877,Reconstruido (Ensamble: selección por distancia)
+2010-05-23,0.858,Reconstruido (Ensamble: promedio simple)
 2010-05-24,0.976,Observado
 2010-05-25,1.228,Observado
 2010-05-26,1.27,Observado
 2010-05-27,1.186,Observado
 2010-05-28,1.102,Observado
-2010-05-29,1.27,Reconstruido (Ensamble: selección por distancia)
+2010-05-29,1.273,Reconstruido (Ensamble: promedio simple)
 2010-05-30,1.564,Observado
 2010-05-31,1.48,Observado
 2010-06-01,1.312,Observado
@@ -2862,7 +2862,7 @@ Fecha,Caudal_m3s,Fuente
 2012-10-31,0.612,Observado
 2012-11-01,0.556,Observado
 2012-11-02,0.584,Observado
-2012-11-03,0.605,Reconstruido (Ensamble: selección por distancia)
+2012-11-03,0.616,Reconstruido (Ensamble: promedio simple)
 2012-11-04,0.584,Observado
 2012-11-05,0.584,Observado
 2012-11-06,0.5,Observado
@@ -3346,7 +3346,7 @@ Fecha,Caudal_m3s,Fuente
 2014-02-27,0.64,Observado
 2014-02-28,0.724,Observado
 2014-03-01,0.92,Observado
-2014-03-02,1.332,Reconstruido (Ensamble: selección por distancia)
+2014-03-02,1.507,Reconstruido (Ensamble: promedio simple)
 2014-03-03,3.208,Observado
 2014-03-04,1.774,Observado
 2014-03-05,3.47,Observado
@@ -3664,7 +3664,7 @@ Fecha,Caudal_m3s,Fuente
 2015-01-11,0.752,Observado
 2015-01-12,0.668,Observado
 2015-01-13,0.724,Observado
-2015-01-14,0.735,Reconstruido (Ensamble: selección por distancia)
+2015-01-14,0.736,Reconstruido (Ensamble: promedio simple)
 2015-01-15,0.752,Observado
 2015-01-16,0.696,Observado
 2015-01-17,0.752,Observado
@@ -3784,7 +3784,7 @@ Fecha,Caudal_m3s,Fuente
 2015-05-11,0.484,Observado
 2015-05-12,0.451,Observado
 2015-05-13,0.467,Observado
-2015-05-14,0.536,Reconstruido (Ensamble: selección por distancia)
+2015-05-14,0.54,Reconstruido (Ensamble: promedio simple)
 2015-05-15,0.584,Observado
 2015-05-16,0.584,Observado
 2015-05-17,0.584,Observado

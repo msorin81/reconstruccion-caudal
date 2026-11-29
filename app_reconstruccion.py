@@ -43,7 +43,7 @@ _HP_XGB_CAUCA = dict(subsample=0.8, reg_lambda=2, reg_alpha=0.1, n_estimators=20
                      learning_rate=0.05, colsample_bytree=0.8)
 
 # Métricas validadas sin fuga (validación cruzada de 10 particiones, días aislados).
-# "nse" = resultado oficial con todos los días; "nse_mejor" = mejor resultado válido, con su condición.
+# "nse" = resultado oficial con todos los días; "nse_mejor" = mismo modelo final con una condición (no es un máximo elegido).
 ESTACIONES = {
     "Buga": {
         "archivo": "modelo_final_BiLSTM_v2_Buga.keras",
@@ -54,7 +54,7 @@ ESTACIONES = {
         "umbral": 100,
         "descripcion": "Valle del Cauca",
         "nse": "0,49",
-        "nse_mejor": "0,75 en 2016–2018",
+        "nse_mejor": "0,74 en 2016–2018",
     },
     "Santander de Quilichao": {
         "archivo": "modelo_final_CNN_BiLSTM_v2_Santander.keras",
@@ -65,17 +65,17 @@ ESTACIONES = {
         "umbral": 30,
         "descripcion": "Cauca",
         "nse": "0,66",
-        "nse_mejor": "0,75 sin picos aislados",
+        "nse_mejor": "0,74 sin picos aislados",
     },
     "Totoró": {
         "archivo": "modelo_final_CNN_BiLSTM_v2_Totoro.keras",
         "escaladores": "escaladores_Totoro.json",
         "arquitectura": "CNN-BiLSTM",
-        "metodo": "distancia",
+        "metodo": "promedio",
         "hp_xgb": _HP_XGB_CAUCA,
         "umbral": 100,
         "descripcion": "Cauca",
-        "nse": "0,77",
+        "nse": "0,78",
         "nse_mejor": "0,79 sin picos aislados",
     },
 }
@@ -279,7 +279,7 @@ with st.sidebar:
         st.caption(f":material/location_on: {info_est['descripcion']}")
         st.caption(f":material/neurology: {info_est['arquitectura']} v4.2 · {NOMBRE_METODO[info_est['metodo']]}")
         st.caption(f":material/monitoring: NSE días aislados: {info_est['nse']} "
-                   f"(mejor: {info_est['nse_mejor']})")
+                   f"(con condición: {info_est['nse_mejor']})")
 
     st.divider()
     st.markdown("**3. Parámetros**")
@@ -315,6 +315,81 @@ st.markdown(
 )
 
 # ── Funcion de portada (reutilizable) ────────────────────────────────────────
+
+
+def render_arquitectura():
+    """Arquitectura final: flujo del modelo y capas de la red de cada estación (verificadas en los .keras)."""
+    st.markdown(
+        "El modelo final de cada estación es un **ensamble** de dos componentes que reciben "
+        "la misma información sin fuga. La red no predice el caudal directamente: predice la "
+        "**corrección** sobre el relleno amortiguado."
+    )
+    st.graphviz_chart(
+        """
+digraph G {
+  rankdir=LR; bgcolor="transparent";
+  node [shape=box, style="rounded,filled", fillcolor="#EAF2FB", color="#2E74B5", fontname="Helvetica", fontsize=11];
+  edge [color="#555555"];
+  serie [label="Serie diaria\\n(día t oculto)"];
+  relleno [label="Relleno amortiguado\\nclimatología + anomalía·e^(-d/15)"];
+  ventana [label="Ventana 23 días × 15 canales\\n(15 antes, t, 7 después)"];
+  red [label="Red recurrente v4.2\\nBuga: BiLSTM\\nSantander y Totoró: CNN-BiLSTM", fillcolor="#D6E4F0"];
+  suma [label="Relleno + corrección"];
+  arboles [label="Árboles: IterativeImputer\\n+ XGBoost (rezagos sin t)", fillcolor="#D6E4F0"];
+  ens [label="Ensamble (regla única)\\npromedio 50/50 en log(1+Q)", fillcolor="#FCE9D6", color="#C55A11"];
+  q [label="Caudal reconstruido\\nen el día t", shape=ellipse];
+  serie -> relleno -> ventana -> red -> suma -> ens;
+  relleno -> suma;
+  serie -> arboles -> ens -> q;
+}
+"""
+    )
+
+    capas_bilstm = pd.DataFrame({
+        "Capa": ["Entrada", "BiLSTM (64 por sentido)", "Dropout 0,10", "BiLSTM (32 por sentido)",
+                 "Dropout 0,10", "Densa ReLU", "Salida lineal"],
+        "Salida": ["23 × 15", "23 × 128", "23 × 128", "64", "64", "32", "1"],
+        "Parámetros": [0, 40_960, 0, 41_216, 0, 2_080, 33],
+    })
+    capas_cnn = pd.DataFrame({
+        "Capa": ["Entrada", "Conv1D (32 filtros, núcleo 7, ReLU)", "Dropout 0,05",
+                 "BiLSTM (64 por sentido)", "Dropout 0,10", "BiLSTM (32 por sentido)",
+                 "Dropout 0,10", "Densa ReLU", "Salida lineal"],
+        "Salida": ["23 × 15", "23 × 32", "23 × 32", "23 × 128", "23 × 128", "64", "64", "16", "1"],
+        "Parámetros": [0, 3_392, 0, 49_664, 0, 41_216, 0, 1_040, 17],
+    })
+
+    col_b, col_c = st.columns(2)
+    with col_b:
+        st.markdown("**Buga: BiLSTM v4.2** (84 289 parámetros)")
+        st.dataframe(capas_bilstm, hide_index=True, use_container_width=True)
+    with col_c:
+        st.markdown("**Santander y Totoró: CNN-BiLSTM v4.2** (95 329 parámetros)")
+        st.dataframe(capas_cnn, hide_index=True, use_container_width=True)
+
+    resumen = pd.DataFrame({
+        "Estación": ["Buga", "Santander de Quilichao", "Totoró"],
+        "Red": ["BiLSTM", "CNN-BiLSTM", "CNN-BiLSTM"],
+        "Ensamble": ["Promedio 50/50", "Promedio 50/50", "Promedio 50/50"],
+        "XGBoost": ["100 árboles, prof. 4, η 0,05", "200 árboles, prof. 4, η 0,05",
+                    "200 árboles, prof. 4, η 0,05"],
+        "Umbral de vacío": ["100 días", "30 días", "100 días"],
+    })
+    st.markdown("**Configuración del ensamble por estación**")
+    st.dataframe(resumen, hide_index=True, use_container_width=True)
+    st.caption(
+        "Entrenamiento de la red: Adam (tasa 0,001, reducida a la mitad si se estanca), pérdida MSE "
+        "sobre la corrección log(1+Q) − relleno, escalada; EarlyStopping (paciencia 25) con ~10 % "
+        "de días observados ocultos en bloques de 1–3 días, "
+        "y tres modos de ocultamiento (día t, bloques de 2–23 días, disperso 5–35 %). "
+        "Los 15 canales: caudal rellenado, lluvia, temperatura, humedad, evaporación, radiación, "
+        "4 de calendario, máscara, lluvia acumulada de 7 y 30 días, y distancia al observado "
+        "anterior y siguiente. La arquitectura de cada estación se eligió con un criterio fijado de "
+        "antemano (puesto medio en NSE de vacíos de 1, 3 y 100 días) aplicado al protocolo de "
+        "bloque cronológico; en ese protocolo las arquitecturas difieren en 0,02 NSE o menos en "
+        "vacíos de 1 y 3 días. Auditoría de fuga: al alterar el caudal de todos los días ocultos, "
+        "nada de lo que ve el modelo cambia (0,000000)."
+    )
 
 
 def render_portada():
@@ -414,7 +489,7 @@ relleno basado en los caudales vecinos y la climatología, con el **método de
     with col_right:
         st.markdown("#### Modelos disponibles")
         for nombre, info in ESTACIONES.items():
-            nse_txt = f"NSE {info['nse']} (mejor: {info['nse_mejor']})"
+            nse_txt = f"NSE {info['nse']} ({info['nse_mejor']})"
             st.markdown(
                 f"**{nombre}**  \n"
                 f":material/location_on: {info['descripcion']} | {nse_txt}"
@@ -456,19 +531,22 @@ predicción final combina la red y los árboles.
 **Validación (sin fuga):** días ocultos al azar en toda la serie, en 10 particiones;
 cada día se evalúa una sola vez y el modelo nunca ve su caudal.
 
-| Estación | NSE días aislados | Mejor NSE válido |
+| Estación | NSE días aislados | Con condición |
 |---|---|---|
-| Buga | 0,49 | 0,75 en 2016–2018 |
-| Santander de Quilichao | 0,66 | 0,75 sin picos aislados |
-| Totoró | 0,77 | 0,79 sin picos aislados |
+| Buga | 0,49 | 0,74 en 2016–2018 |
+| Santander de Quilichao | 0,66 | 0,74 sin picos aislados |
+| Totoró | 0,78 | 0,79 sin picos aislados |
 
 En vacíos de hasta 3 días el NSE es 0,48–0,71 y en vacíos de hasta 100 días
-0,10–0,32. Los NSE de 0,96–0,99 de la versión v1.0 tenían fuga de datos y no son
+0,10–0,30. Los NSE de 0,96–0,99 de la versión v1.0 tenían fuga de datos y no son
 válidos.
 
 Detalle completo en la carpeta `dl_v4_2/` del repositorio.
 """
             )
+
+    with st.expander("Arquitectura final por estación", expanded=True):
+        render_arquitectura()
 
     with st.expander("¿Cómo funciona el entrenamiento con un dataset nuevo?", expanded=False):
         st.markdown(
@@ -715,7 +793,7 @@ with tab_reconstruccion:
             )
             st.caption(
                 f"NSE validado sin fuga en días aislados: **{info_est['nse']}** (toda la serie) · "
-                f"mejor resultado válido: **{info_est['nse_mejor']}**. Si sus datos no son de {estacion}, "
+                f"con condición: **{info_est['nse_mejor']}**. Si sus datos no son de {estacion}, "
                 "entrene un modelo nuevo."
             )
 

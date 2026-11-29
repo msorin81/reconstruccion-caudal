@@ -195,22 +195,57 @@ def mascara_validacion(s, frac=0.10, semilla=2026):
     return m & s.obs
 
 
-def escaladores_desde_serie(s):
-    sx = MinMaxScaler().fit(s.arr); sp = MinMaxScaler().fit(s.pext)
+def escaladores_desde_serie(s, ocultos=None):
+    """Escaladores. El canal de caudal se ajusta solo con los días visibles (auditoría 29-nov-2026):
+    los días ocultos no aportan al rango de normalización."""
+    vis = s.obs if ocultos is None else s.obs & ~ocultos
+    a = s.arr.copy(); a[~vis, 0] = np.mean(s.qlog[vis])
+    sx = MinMaxScaler().fit(a); sp = MinMaxScaler().fit(s.pext)
     return dict(sx_min=sx.min_, sx_scale=sx.scale_, sp_min=sp.min_, sp_scale=sp.scale_)
+
+
+_D366 = np.arange(1, 367)
+_CIRC = np.minimum(np.abs(_D366[:, None] - _D366[None, :]), 366 - np.abs(_D366[:, None] - _D366[None, :])) <= 15
+
+
+def construir_secuencias_loo(s, idx, esc, ocultos_clim, ocultos=None, modo="t", rng=None):
+    """Como construir_secuencias, pero el relleno de cada muestra usa la climatología sin su
+    propio día (leave-one-out, auditoría 29-nov-2026). s.clim debe ser la de ocultos_clim."""
+    m = s.obs & ~ocultos_clim
+    S = pd.Series(s.qlog[m]).groupby(s.doy[m]).sum().reindex(_D366, fill_value=0.0).values
+    n = pd.Series(s.qlog[m]).groupby(s.doy[m]).count().reindex(_D366, fill_value=0).values
+    clim0 = s.clim; Xs, bs = [], []
+    try:
+        for i in idx:
+            d = s.doy[i] - 1
+            if not m[i]:
+                s.clim = clim0
+            elif n[d] >= 2:
+                delta = (S[d] - s.qlog[i]) / (n[d] - 1) - S[d] / n[d]
+                s.clim = clim0 + _CIRC[d][s.doy - 1] * delta / 31
+            else:
+                oc = ocultos_clim.copy(); oc[i] = True
+                s.fijar_climatologia(ocultos=oc)
+            X_, b_ = construir_secuencias(s, np.array([i]), esc, ocultos=ocultos, modo=modo, rng=rng)
+            Xs.append(X_); bs.append(b_)
+    finally:
+        s.clim = clim0
+    if not Xs:
+        return np.empty((0, TOTAL_LEN, N_CANALES), np.float32), np.empty(0)
+    return np.concatenate(Xs), np.concatenate(bs)
 
 
 def entrenar_red(s, arq, epochs=200, batch_size=32, callbacks=(), semilla=42):
     """Entrena la red v4.2 con los días observados. Devuelve (modelo, esc, oculto_val, historia)."""
     import tensorflow as tf
     from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
-    esc = escaladores_desde_serie(s)
     val = mascara_validacion(s)
+    esc = escaladores_desde_serie(s, ocultos=val)       # sin el rango de los días de validación
     s.fijar_climatologia(ocultos=val)                    # la climatología no usa los días de validación
     i_tr = s.idx_obs[~val[s.idx_obs]]; i_val = s.idx_obs[val[s.idx_obs]]
     rng = np.random.default_rng(semilla); Xs, bs, ys = [], [], []
     for modo in MODOS:
-        X_, b_ = construir_secuencias(s, i_tr, esc, ocultos=val, modo=modo, rng=rng)
+        X_, b_ = construir_secuencias_loo(s, i_tr, esc, val, ocultos=val, modo=modo, rng=rng)
         Xs.append(X_); bs.append(b_); ys.append(s.qlog[i_tr])
     X_tr, b_tr, yl = np.concatenate(Xs), np.concatenate(bs), np.concatenate(ys)
     sr = MinMaxScaler().fit((yl - b_tr).reshape(-1, 1))

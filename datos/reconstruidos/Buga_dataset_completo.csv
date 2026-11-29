@@ -32,7 +32,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2010-01-31,17.2,34.1,24.5,36.0,98,72.0,0.0,6.9,507.0,1.5,Observado
 2010-02-01,17.5,33.9,25.1,35.0,97,70.0,0.0,7.2,511.0,1.5,Observado
 2010-02-02,17.7,34.5,25.6,36.0,98,70.0,0.0,7.3,526.0,1.5,Observado
-2010-02-03,,,,,,,,,,1.459,Reconstruido (Ensamble: promedio simple)
+2010-02-03,,,,,,,,,,1.436,Reconstruido (Ensamble: promedio simple)
 2010-02-04,18.6,34.5,26.2,35.0,97,68.0,0.0,6.4,471.0,1.5,Observado
 2010-02-05,20.3,34.8,26.4,35.0,96,69.0,5.9,6.9,500.0,1.533,Observado
 2010-02-06,20.7,24.8,22.3,77.0,98,91.0,8.6,2.5,135.0,2.66,Observado
@@ -296,13 +296,13 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2010-10-22,17.8,28.1,22.2,48.0,98,83.0,6.0,3.9,344.0,4.304,Observado
 2010-10-23,19.3,28.4,22.0,52.0,98,86.0,8.7,3.8,372.0,5.907,Observado
 2010-10-24,19.0,29.1,21.5,50.0,98,87.0,10.2,4.2,419.0,44.36,Observado
-2010-10-25,,,,,,,,,,11.083,Reconstruido (Ensamble: promedio simple)
-2010-10-26,,,,,,,,,,9.556,Reconstruido (Ensamble: promedio simple)
-2010-10-27,,,,,,,,,,8.004,Reconstruido (Ensamble: promedio simple)
-2010-10-28,,,,,,,,,,6.812,Reconstruido (Ensamble: promedio simple)
-2010-10-29,,,,,,,,,,6.269,Reconstruido (Ensamble: promedio simple)
-2010-10-30,,,,,,,,,,6.02,Reconstruido (Ensamble: promedio simple)
-2010-10-31,,,,,,,,,,5.931,Reconstruido (Ensamble: promedio simple)
+2010-10-25,,,,,,,,,,15.794,Reconstruido (Ensamble: promedio simple)
+2010-10-26,,,,,,,,,,13.937,Reconstruido (Ensamble: promedio simple)
+2010-10-27,,,,,,,,,,11.834,Reconstruido (Ensamble: promedio simple)
+2010-10-28,,,,,,,,,,10.07,Reconstruido (Ensamble: promedio simple)
+2010-10-29,,,,,,,,,,9.383,Reconstruido (Ensamble: promedio simple)
+2010-10-30,,,,,,,,,,9.014,Reconstruido (Ensamble: promedio simple)
+2010-10-31,,,,,,,,,,8.433,Reconstruido (Ensamble: promedio simple)
 2010-11-01,19.3,26.3,21.6,64.0,100,91.0,53.2,2.8,261.0,9.161,Observado
 2010-11-02,18.7,29.0,23.1,50.0,100,82.0,3.9,5.2,515.0,11.898,Observado
 2010-11-03,17.7,25.0,20.6,69.0,99,92.0,52.7,2.5,206.0,15.658,Observado
@@ -1033,7 +1033,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2012-10-28,18.7,32.7,24.1,42.0,98,77.0,0.0,5.7,537.0,2.63,Observado
 2012-10-29,18.7,30.5,23.0,43.0,98,84.0,2.6,4.1,394.0,2.63,Observado
 2012-10-30,19.0,30.4,22.9,45.0,98,82.0,6.3,3.9,366.0,2.63,Observado
-2012-10-31,19.2,29.9,22.8,42.0,98,82.0,0.0,4.7,448.0,2.588,Reconstruido (Ensamble: promedio simple)
+2012-10-31,19.2,29.9,22.8,42.0,98,82.0,0.0,4.7,448.0,2.653,Reconstruido (Ensamble: promedio simple)
 2012-11-01,18.0,32.1,22.8,41.0,99,81.0,0.1,6.0,534.0,2.63,Observado
 2012-11-02,18.5,29.2,22.5,49.0,99,84.0,0.1,3.0,323.0,2.53,Observado
 2012-11-03,18.7,31.8,23.6,42.0,98,77.0,0.9,6.6,539.0,2.497,Observado
@@ -1490,7 +1490,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2014-01-28,18.8,31.8,23.9,43.0,96,75.0,1.3,5.2,444.0,3.346,Observado
 2014-01-29,19.6,29.7,23.8,51.0,96,76.0,0.8,3.5,256.0,3.346,Observado
 2014-01-30,19.7,29.0,22.8,52.0,97,82.0,0.4,4.2,332.0,3.346,Observado
-2014-01-31,17.7,28.1,22.5,49.0,99,81.0,0.1,3.4,298.0,3.282,Reconstruido (Ensamble: promedio simple)
+2014-01-31,17.7,28.1,22.5,49.0,99,81.0,0.1,3.4,298.0,3.193,Reconstruido (Ensamble: promedio simple)
 2014-02-01,18.2,31.5,24.1,42.0,98,73.0,0.0,4.5,398.0,3.346,Observado
 2014-02-02,19.7,30.1,23.8,47.0,98,77.0,19.6,4.1,377.0,3.346,Observado
 2014-02-03,17.3,29.9,22.6,46.0,100,81.0,0.1,3.7,374.0,3.346,Observado
@@ -1762,8 +1762,8 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2014-10-27,17.6,31.3,22.8,37.0,99,78.0,0.0,4.6,420.0,5.721,Observado
 2014-10-28,17.1,32.5,23.3,39.0,98,78.0,0.0,5.9,495.0,4.386,Observado
 2014-10-29,18.5,31.9,23.8,40.0,98,79.0,5.1,4.3,405.0,3.868,Observado
-2014-10-30,19.3,32.0,22.8,42.0,98,85.0,9.0,4.1,399.0,4.082,Reconstruido (Ensamble: promedio simple)
-2014-10-31,18.2,27.8,21.9,57.0,98,86.0,15.6,3.7,337.0,4.582,Reconstruido (Ensamble: promedio simple)
+2014-10-30,19.3,32.0,22.8,42.0,98,85.0,9.0,4.1,399.0,4.019,Reconstruido (Ensamble: promedio simple)
+2014-10-31,18.2,27.8,21.9,57.0,98,86.0,15.6,3.7,337.0,4.479,Reconstruido (Ensamble: promedio simple)
 2014-11-01,18.0,32.9,23.4,37.0,98,78.0,1.7,5.4,497.0,3.704,Observado
 2014-11-02,18.1,27.8,22.1,56.0,98,87.0,4.4,2.6,247.0,3.704,Observado
 2014-11-03,17.0,33.3,23.9,35.0,99,75.0,0.1,6.0,489.0,3.704,Observado
@@ -1822,9 +1822,9 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2014-12-26,17.6,33.0,24.1,36.0,99,75.0,0.0,4.8,406.0,4.42,Observado
 2014-12-27,19.7,32.9,24.9,43.0,97,73.0,0.0,4.0,343.0,4.42,Observado
 2014-12-28,18.8,34.1,25.2,33.0,98,71.0,0.0,5.2,427.0,4.42,Observado
-2014-12-29,18.1,32.8,24.5,31.0,99,72.0,0.0,5.3,444.0,4.264,Reconstruido (Ensamble: promedio simple)
-2014-12-30,18.2,33.6,24.4,36.0,97,73.0,0.0,4.5,403.0,4.262,Reconstruido (Ensamble: promedio simple)
-2014-12-31,17.1,33.2,23.9,35.0,98,74.0,0.0,5.2,437.0,4.391,Reconstruido (Ensamble: promedio simple)
+2014-12-29,18.1,32.8,24.5,31.0,99,72.0,0.0,5.3,444.0,4.137,Reconstruido (Ensamble: promedio simple)
+2014-12-30,18.2,33.6,24.4,36.0,97,73.0,0.0,4.5,403.0,4.187,Reconstruido (Ensamble: promedio simple)
+2014-12-31,17.1,33.2,23.9,35.0,98,74.0,0.0,5.2,437.0,4.357,Reconstruido (Ensamble: promedio simple)
 2015-01-01,17.3,34.5,24.2,33.0,98,73.0,0.0,4.6,398.0,4.87,Observado
 2015-01-02,17.0,33.6,23.7,33.0,98,74.0,0.0,4.8,409.0,4.87,Observado
 2015-01-03,15.8,34.8,23.7,25.0,99,71.0,0.0,6.4,496.0,4.87,Observado
@@ -1936,7 +1936,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2015-04-19,18.2,27.8,21.8,52.0,99,86.0,22.9,4.0,356.5,4.87,Observado
 2015-04-20,18.5,30.0,23.2,50.0,99,82.0,6.0,3.7,339.0,4.87,Observado
 2015-04-21,18.8,29.8,23.0,48.0,99,83.0,0.3,4.4,435.8,4.87,Observado
-2015-04-22,18.6,32.6,24.7,39.0,99,75.0,0.0,4.4,404.6,4.576,Reconstruido (Ensamble: promedio simple)
+2015-04-22,18.6,32.6,24.7,39.0,99,75.0,0.0,4.4,404.6,4.724,Reconstruido (Ensamble: promedio simple)
 2015-04-23,20.4,33.8,25.5,39.0,98,75.0,0.0,4.9,430.8,4.851,Observado
 2015-04-24,19.6,31.3,24.4,52.0,99,79.0,0.0,3.8,335.6,4.673,Observado
 2015-04-25,19.4,31.1,23.1,50.0,99,86.0,6.5,2.7,251.6,4.696,Observado
@@ -1945,37 +1945,37 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2015-04-28,20.5,32.7,24.9,43.0,99,77.0,0.3,4.1,358.2,2.988,Observado
 2015-04-29,18.7,34.5,25.1,33.0,99,71.0,0.0,5.9,491.1,2.988,Observado
 2015-04-30,18.9,30.5,24.4,49.0,99,75.0,0.0,3.4,305.1,2.988,Observado
-2015-05-01,20.5,31.4,24.6,38.0,97,75.0,0.0,4.3,417.7,3.265,Reconstruido (Ensamble: promedio simple)
-2015-05-02,19.1,31.5,24.5,46.0,98,75.0,0.0,4.5,363.2,3.663,Reconstruido (Ensamble: promedio simple)
-2015-05-03,19.4,29.7,22.8,56.0,99,87.0,27.0,3.2,276.7,3.994,Reconstruido (Ensamble: promedio simple)
-2015-05-04,19.0,33.0,24.2,37.0,100,77.0,0.0,5.6,502.4,4.155,Reconstruido (Ensamble: promedio simple)
-2015-05-05,19.7,34.5,25.7,32.0,99,72.0,0.0,5.9,512.7,4.135,Reconstruido (Ensamble: promedio simple)
-2015-05-06,19.9,33.5,24.7,37.0,98,76.0,0.0,4.7,388.1,4.081,Reconstruido (Ensamble: promedio simple)
-2015-05-07,18.6,33.0,24.3,43.0,99,78.0,0.0,4.8,405.7,4.116,Reconstruido (Ensamble: promedio simple)
-2015-05-08,20.1,33.7,25.1,38.0,98,76.0,0.0,4.4,392.8,4.089,Reconstruido (Ensamble: promedio simple)
-2015-05-09,19.3,33.3,25.0,43.0,99,76.0,0.0,4.8,410.0,4.019,Reconstruido (Ensamble: promedio simple)
-2015-05-10,20.4,33.2,25.5,42.0,98,74.0,0.0,4.5,380.8,3.968,Reconstruido (Ensamble: promedio simple)
-2015-05-11,19.9,32.2,24.9,46.0,99,76.0,0.0,3.6,325.3,3.919,Reconstruido (Ensamble: promedio simple)
-2015-05-12,18.4,32.7,25.4,34.0,99,71.0,0.0,4.1,333.9,3.886,Reconstruido (Ensamble: promedio simple)
-2015-05-13,20.9,32.1,25.5,47.0,98,74.0,1.3,3.3,258.6,3.867,Reconstruido (Ensamble: promedio simple)
-2015-05-14,20.5,32.6,24.7,46.0,99,80.0,0.2,4.2,388.0,3.775,Reconstruido (Ensamble: promedio simple)
-2015-05-15,21.0,31.7,24.7,47.0,98,78.0,0.0,3.6,325.0,3.702,Reconstruido (Ensamble: promedio simple)
-2015-05-16,20.5,31.7,24.4,47.0,97,77.0,0.0,3.4,291.5,3.68,Reconstruido (Ensamble: promedio simple)
-2015-05-17,20.2,31.6,24.8,45.0,98,74.0,0.0,3.5,338.7,3.729,Reconstruido (Ensamble: promedio simple)
-2015-05-18,19.5,32.1,24.3,45.0,99,79.0,2.1,3.7,300.3,4.401,Reconstruido (Ensamble: promedio simple)
-2015-05-19,19.8,32.9,24.6,37.0,97,75.0,0.0,4.4,380.7,4.154,Reconstruido (Ensamble: promedio simple)
-2015-05-20,19.2,32.9,25.1,38.0,99,72.0,0.0,3.9,337.1,4.249,Reconstruido (Ensamble: promedio simple)
-2015-05-21,18.9,30.5,23.0,50.0,99,86.0,34.2,2.8,238.7,4.542,Reconstruido (Ensamble: promedio simple)
-2015-05-22,17.7,31.2,23.2,48.0,100,82.0,0.0,3.9,345.4,4.894,Reconstruido (Ensamble: promedio simple)
-2015-05-23,18.2,34.2,24.6,33.0,99,74.0,0.0,5.1,412.1,4.068,Reconstruido (Ensamble: promedio simple)
-2015-05-24,19.3,31.4,24.1,45.0,98,78.0,0.0,4.0,333.9,3.808,Reconstruido (Ensamble: promedio simple)
-2015-05-25,19.7,29.9,23.5,53.0,97,83.0,1.9,3.1,289.9,4.168,Reconstruido (Ensamble: promedio simple)
-2015-05-26,19.1,33.5,24.7,38.0,100,76.0,0.1,5.5,474.2,4.045,Reconstruido (Ensamble: promedio simple)
-2015-05-27,19.9,30.4,23.7,53.0,98,82.0,0.0,3.4,296.6,3.993,Reconstruido (Ensamble: promedio simple)
-2015-05-28,19.7,29.6,23.4,54.0,99,81.0,0.2,3.0,269.2,3.893,Reconstruido (Ensamble: promedio simple)
-2015-05-29,18.9,27.6,21.9,58.0,99,89.0,1.3,2.1,207.1,3.475,Reconstruido (Ensamble: promedio simple)
-2015-05-30,19.0,31.9,23.8,38.0,99,78.0,0.0,4.2,386.3,2.802,Reconstruido (Ensamble: promedio simple)
-2015-05-31,18.3,32.9,24.2,40.0,99,77.0,0.0,5.3,444.2,2.391,Reconstruido (Ensamble: promedio simple)
+2015-05-01,20.5,31.4,24.6,38.0,97,75.0,0.0,4.3,417.7,3.369,Reconstruido (Ensamble: promedio simple)
+2015-05-02,19.1,31.5,24.5,46.0,98,75.0,0.0,4.5,363.2,3.765,Reconstruido (Ensamble: promedio simple)
+2015-05-03,19.4,29.7,22.8,56.0,99,87.0,27.0,3.2,276.7,4.059,Reconstruido (Ensamble: promedio simple)
+2015-05-04,19.0,33.0,24.2,37.0,100,77.0,0.0,5.6,502.4,4.218,Reconstruido (Ensamble: promedio simple)
+2015-05-05,19.7,34.5,25.7,32.0,99,72.0,0.0,5.9,512.7,4.17,Reconstruido (Ensamble: promedio simple)
+2015-05-06,19.9,33.5,24.7,37.0,98,76.0,0.0,4.7,388.1,4.121,Reconstruido (Ensamble: promedio simple)
+2015-05-07,18.6,33.0,24.3,43.0,99,78.0,0.0,4.8,405.7,4.196,Reconstruido (Ensamble: promedio simple)
+2015-05-08,20.1,33.7,25.1,38.0,98,76.0,0.0,4.4,392.8,4.265,Reconstruido (Ensamble: promedio simple)
+2015-05-09,19.3,33.3,25.0,43.0,99,76.0,0.0,4.8,410.0,4.276,Reconstruido (Ensamble: promedio simple)
+2015-05-10,20.4,33.2,25.5,42.0,98,74.0,0.0,4.5,380.8,4.295,Reconstruido (Ensamble: promedio simple)
+2015-05-11,19.9,32.2,24.9,46.0,99,76.0,0.0,3.6,325.3,4.304,Reconstruido (Ensamble: promedio simple)
+2015-05-12,18.4,32.7,25.4,34.0,99,71.0,0.0,4.1,333.9,4.286,Reconstruido (Ensamble: promedio simple)
+2015-05-13,20.9,32.1,25.5,47.0,98,74.0,1.3,3.3,258.6,4.245,Reconstruido (Ensamble: promedio simple)
+2015-05-14,20.5,32.6,24.7,46.0,99,80.0,0.2,4.2,388.0,4.292,Reconstruido (Ensamble: promedio simple)
+2015-05-15,21.0,31.7,24.7,47.0,98,78.0,0.0,3.6,325.0,4.301,Reconstruido (Ensamble: promedio simple)
+2015-05-16,20.5,31.7,24.4,47.0,97,77.0,0.0,3.4,291.5,4.299,Reconstruido (Ensamble: promedio simple)
+2015-05-17,20.2,31.6,24.8,45.0,98,74.0,0.0,3.5,338.7,4.356,Reconstruido (Ensamble: promedio simple)
+2015-05-18,19.5,32.1,24.3,45.0,99,79.0,2.1,3.7,300.3,5.128,Reconstruido (Ensamble: promedio simple)
+2015-05-19,19.8,32.9,24.6,37.0,97,75.0,0.0,4.4,380.7,4.661,Reconstruido (Ensamble: promedio simple)
+2015-05-20,19.2,32.9,25.1,38.0,99,72.0,0.0,3.9,337.1,4.666,Reconstruido (Ensamble: promedio simple)
+2015-05-21,18.9,30.5,23.0,50.0,99,86.0,34.2,2.8,238.7,4.874,Reconstruido (Ensamble: promedio simple)
+2015-05-22,17.7,31.2,23.2,48.0,100,82.0,0.0,3.9,345.4,5.225,Reconstruido (Ensamble: promedio simple)
+2015-05-23,18.2,34.2,24.6,33.0,99,74.0,0.0,5.1,412.1,4.337,Reconstruido (Ensamble: promedio simple)
+2015-05-24,19.3,31.4,24.1,45.0,98,78.0,0.0,4.0,333.9,4.044,Reconstruido (Ensamble: promedio simple)
+2015-05-25,19.7,29.9,23.5,53.0,97,83.0,1.9,3.1,289.9,4.352,Reconstruido (Ensamble: promedio simple)
+2015-05-26,19.1,33.5,24.7,38.0,100,76.0,0.1,5.5,474.2,4.17,Reconstruido (Ensamble: promedio simple)
+2015-05-27,19.9,30.4,23.7,53.0,98,82.0,0.0,3.4,296.6,4.065,Reconstruido (Ensamble: promedio simple)
+2015-05-28,19.7,29.6,23.4,54.0,99,81.0,0.2,3.0,269.2,3.927,Reconstruido (Ensamble: promedio simple)
+2015-05-29,18.9,27.6,21.9,58.0,99,89.0,1.3,2.1,207.1,3.469,Reconstruido (Ensamble: promedio simple)
+2015-05-30,19.0,31.9,23.8,38.0,99,78.0,0.0,4.2,386.3,2.778,Reconstruido (Ensamble: promedio simple)
+2015-05-31,18.3,32.9,24.2,40.0,99,77.0,0.0,5.3,444.2,2.362,Reconstruido (Ensamble: promedio simple)
 2015-06-01,19.6,32.1,24.5,45.0,99,77.0,0.0,3.9,336.5,2.231,Observado
 2015-06-02,18.4,32.2,24.6,43.0,99,74.0,0.0,4.3,343.6,2.231,Observado
 2015-06-03,20.5,31.9,24.7,44.0,98,76.0,0.0,3.2,295.8,2.231,Observado
@@ -2083,21 +2083,21 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2015-09-13,17.1,33.7,24.6,22.0,97,67.0,0.0,6.0,432.7,1.433,Observado
 2015-09-14,15.6,34.5,24.7,23.0,97,64.0,0.0,6.3,413.6,1.322,Observado
 2015-09-15,15.8,35.2,25.1,25.0,98,64.0,0.0,7.0,440.5,1.3,Observado
-2015-09-16,17.3,35.0,25.3,29.0,96,65.0,0.0,5.9,387.4,1.705,Reconstruido (Ensamble: promedio simple)
-2015-09-17,20.7,33.9,25.7,31.0,93,68.0,0.8,4.4,317.8,2.224,Reconstruido (Ensamble: promedio simple)
-2015-09-18,19.9,33.6,24.1,35.0,98,78.0,12.1,4.0,182.1,2.768,Reconstruido (Ensamble: promedio simple)
-2015-09-19,19.0,32.2,24.0,42.0,99,79.0,1.0,6.0,526.4,2.925,Reconstruido (Ensamble: promedio simple)
-2015-09-20,19.4,30.1,24.3,43.0,97,75.0,0.0,4.6,399.1,2.925,Reconstruido (Ensamble: promedio simple)
-2015-09-21,19.0,33.9,25.9,34.0,98,68.0,0.0,6.5,529.9,2.967,Reconstruido (Ensamble: promedio simple)
-2015-09-22,20.7,34.5,25.9,29.0,94,68.0,0.0,6.8,538.9,2.932,Reconstruido (Ensamble: promedio simple)
-2015-09-23,19.4,32.1,25.7,41.0,96,67.0,0.0,5.9,437.4,2.908,Reconstruido (Ensamble: promedio simple)
-2015-09-24,19.4,33.6,26.1,33.0,96,65.0,0.0,7.2,514.7,2.892,Reconstruido (Ensamble: promedio simple)
-2015-09-25,17.6,35.2,26.1,26.0,97,63.0,0.0,8.5,605.1,3.021,Reconstruido (Ensamble: promedio simple)
-2015-09-26,17.9,34.4,25.7,28.0,97,65.0,0.0,7.1,519.6,3.061,Reconstruido (Ensamble: promedio simple)
-2015-09-27,21.2,35.1,27.0,29.0,86,60.0,0.0,7.7,539.6,3.298,Reconstruido (Ensamble: promedio simple)
-2015-09-28,18.2,35.8,26.7,25.0,97,62.0,0.0,8.4,597.4,3.205,Reconstruido (Ensamble: promedio simple)
-2015-09-29,20.1,31.3,25.3,38.0,93,67.0,5.2,4.1,292.0,3.191,Reconstruido (Ensamble: promedio simple)
-2015-09-30,19.2,31.7,23.6,37.0,98,78.0,3.8,5.8,469.8,3.027,Reconstruido (Ensamble: promedio simple)
+2015-09-16,17.3,35.0,25.3,29.0,96,65.0,0.0,5.9,387.4,1.708,Reconstruido (Ensamble: promedio simple)
+2015-09-17,20.7,33.9,25.7,31.0,93,68.0,0.8,4.4,317.8,2.22,Reconstruido (Ensamble: promedio simple)
+2015-09-18,19.9,33.6,24.1,35.0,98,78.0,12.1,4.0,182.1,2.756,Reconstruido (Ensamble: promedio simple)
+2015-09-19,19.0,32.2,24.0,42.0,99,79.0,1.0,6.0,526.4,2.911,Reconstruido (Ensamble: promedio simple)
+2015-09-20,19.4,30.1,24.3,43.0,97,75.0,0.0,4.6,399.1,2.922,Reconstruido (Ensamble: promedio simple)
+2015-09-21,19.0,33.9,25.9,34.0,98,68.0,0.0,6.5,529.9,3.006,Reconstruido (Ensamble: promedio simple)
+2015-09-22,20.7,34.5,25.9,29.0,94,68.0,0.0,6.8,538.9,2.992,Reconstruido (Ensamble: promedio simple)
+2015-09-23,19.4,32.1,25.7,41.0,96,67.0,0.0,5.9,437.4,3.057,Reconstruido (Ensamble: promedio simple)
+2015-09-24,19.4,33.6,26.1,33.0,96,65.0,0.0,7.2,514.7,3.152,Reconstruido (Ensamble: promedio simple)
+2015-09-25,17.6,35.2,26.1,26.0,97,63.0,0.0,8.5,605.1,3.51,Reconstruido (Ensamble: promedio simple)
+2015-09-26,17.9,34.4,25.7,28.0,97,65.0,0.0,7.1,519.6,3.654,Reconstruido (Ensamble: promedio simple)
+2015-09-27,21.2,35.1,27.0,29.0,86,60.0,0.0,7.7,539.6,3.89,Reconstruido (Ensamble: promedio simple)
+2015-09-28,18.2,35.8,26.7,25.0,97,62.0,0.0,8.4,597.4,3.665,Reconstruido (Ensamble: promedio simple)
+2015-09-29,20.1,31.3,25.3,38.0,93,67.0,5.2,4.1,292.0,3.527,Reconstruido (Ensamble: promedio simple)
+2015-09-30,19.2,31.7,23.6,37.0,98,78.0,3.8,5.8,469.8,3.24,Reconstruido (Ensamble: promedio simple)
 2015-10-01,20.2,31.8,23.1,38.0,98,81.0,0.2,4.7,446.7,3.218,Observado
 2015-10-02,20.0,32.4,24.5,35.0,96,74.0,0.0,6.0,533.4,1.898,Observado
 2015-10-03,19.9,33.0,25.4,36.0,97,70.0,0.0,4.7,348.9,1.566,Observado
@@ -2189,7 +2189,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2015-12-28,19.3,35.0,26.0,32.0,98,71.0,0.0,5.9,478.9,1.566,Observado
 2015-12-29,19.5,35.3,26.1,29.0,99,70.0,0.0,6.5,537.0,1.566,Observado
 2015-12-30,18.3,35.0,25.8,34.0,99,70.0,0.0,6.5,520.9,1.566,Observado
-2015-12-31,18.3,35.6,25.8,34.0,99,70.0,0.0,6.6,518.2,1.387,Reconstruido (Ensamble: promedio simple)
+2015-12-31,18.3,35.6,25.8,34.0,99,70.0,0.0,6.6,518.2,1.4,Reconstruido (Ensamble: promedio simple)
 2016-01-01,19.9,34.9,25.3,31.0,97,73.0,0.0,4.9,419.6,1.3,Observado
 2016-01-02,19.6,31.1,24.2,44.0,97,77.0,0.0,3.6,292.2,1.3,Observado
 2016-01-03,17.8,34.2,24.9,32.0,99,73.0,0.4,5.5,465.0,1.3,Observado
@@ -2310,9 +2310,9 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2016-04-27,20.5,31.0,24.2,48.0,99,83.0,11.3,6.0,529.6,5.574,Observado
 2016-04-28,20.5,28.1,22.5,60.0,99,90.0,2.6,2.9,291.9,4.146,Observado
 2016-04-29,19.9,32.1,23.5,43.0,99,84.0,6.8,5.6,537.7,3.363,Observado
-2016-04-30,,,,,,,,,,3.778,Reconstruido (Ensamble: promedio simple)
-2016-05-01,,,,,,,,,,4.537,Reconstruido (Ensamble: promedio simple)
-2016-05-02,,,,,,,,,,4.378,Reconstruido (Ensamble: promedio simple)
+2016-04-30,,,,,,,,,,3.814,Reconstruido (Ensamble: promedio simple)
+2016-05-01,,,,,,,,,,4.728,Reconstruido (Ensamble: promedio simple)
+2016-05-02,,,,,,,,,,4.56,Reconstruido (Ensamble: promedio simple)
 2016-05-03,20.8,32.2,24.5,39.0,98,80.0,9.8,3.1,282.2,4.49,Observado
 2016-05-04,20.3,32.1,24.7,43.0,99,77.0,7.6,5.9,551.8,4.42,Observado
 2016-05-05,19.4,31.8,23.8,45.0,99,83.0,8.1,4.7,449.2,6.261,Observado
@@ -2587,34 +2587,34 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2017-01-29,18.3,30.1,23.5,53.0,100,80.0,0.0,3.5,319.5,5.109,Observado
 2017-01-30,18.6,31.3,22.9,48.0,100,84.0,17.2,3.8,342.0,5.095,Observado
 2017-01-31,18.6,31.1,23.2,41.0,100,81.0,0.2,4.5,424.6,5.058,Observado
-2017-02-01,18.7,32.1,23.3,42.0,98,79.0,0.0,5.4,464.5,4.959,Reconstruido (Ensamble: promedio simple)
-2017-02-02,18.0,31.7,23.9,43.0,100,76.0,0.0,4.8,434.8,4.568,Reconstruido (Ensamble: promedio simple)
-2017-02-03,19.0,32.2,24.4,39.0,99,74.0,0.0,5.7,520.8,4.42,Reconstruido (Ensamble: promedio simple)
-2017-02-04,19.8,32.8,24.8,37.0,98,74.0,0.0,5.0,452.1,4.264,Reconstruido (Ensamble: promedio simple)
-2017-02-05,18.3,33.4,24.8,38.0,100,74.0,0.0,5.9,511.3,4.165,Reconstruido (Ensamble: promedio simple)
-2017-02-06,17.4,34.0,24.8,29.0,100,71.0,0.0,6.1,518.1,4.011,Reconstruido (Ensamble: promedio simple)
-2017-02-07,18.3,34.0,24.9,35.0,100,73.0,0.0,6.2,546.7,3.913,Reconstruido (Ensamble: promedio simple)
-2017-02-08,17.9,33.3,25.1,40.0,100,73.0,0.0,5.6,480.6,3.846,Reconstruido (Ensamble: promedio simple)
-2017-02-09,20.0,32.3,25.0,44.0,99,75.0,0.0,5.4,487.0,3.889,Reconstruido (Ensamble: promedio simple)
-2017-02-10,20.0,31.5,24.4,44.0,97,76.0,0.3,5.1,449.8,3.963,Reconstruido (Ensamble: promedio simple)
-2017-02-11,19.9,32.8,24.7,42.0,98,74.0,0.0,5.4,482.3,3.971,Reconstruido (Ensamble: promedio simple)
-2017-02-12,18.8,31.6,23.1,45.0,100,82.0,5.3,4.8,417.7,4.032,Reconstruido (Ensamble: promedio simple)
-2017-02-13,18.3,32.0,23.4,35.0,100,79.0,0.0,5.3,501.1,4.048,Reconstruido (Ensamble: promedio simple)
-2017-02-14,14.7,33.4,22.8,28.0,100,73.0,0.0,6.5,565.8,4.076,Reconstruido (Ensamble: promedio simple)
-2017-02-15,14.1,32.8,23.0,31.0,100,72.0,0.0,6.3,526.1,4.06,Reconstruido (Ensamble: promedio simple)
-2017-02-16,15.9,32.8,23.1,32.0,100,73.0,0.0,5.9,502.9,4.069,Reconstruido (Ensamble: promedio simple)
-2017-02-17,16.9,32.2,22.9,34.0,98,74.0,0.1,6.1,556.3,4.17,Reconstruido (Ensamble: promedio simple)
-2017-02-18,15.5,32.9,22.9,33.0,100,72.0,0.0,7.2,594.6,4.271,Reconstruido (Ensamble: promedio simple)
-2017-02-19,17.6,32.3,23.8,36.0,100,72.0,0.0,6.0,526.5,4.154,Reconstruido (Ensamble: promedio simple)
-2017-02-20,18.3,31.5,22.5,45.0,100,84.0,2.8,4.6,439.0,4.446,Reconstruido (Ensamble: promedio simple)
-2017-02-21,17.6,32.8,24.0,36.0,100,74.0,0.1,6.7,569.8,4.442,Reconstruido (Ensamble: promedio simple)
-2017-02-22,16.2,24.6,21.2,64.0,98,84.0,1.1,2.0,138.7,4.916,Reconstruido (Ensamble: promedio simple)
-2017-02-23,14.0,32.9,22.3,19.0,100,71.0,0.0,7.2,580.2,5.256,Reconstruido (Ensamble: promedio simple)
-2017-02-24,15.5,31.0,22.9,37.0,100,73.0,0.0,4.8,436.8,4.321,Reconstruido (Ensamble: promedio simple)
-2017-02-25,18.3,28.9,21.9,51.0,99,85.0,0.6,3.6,321.5,5.183,Reconstruido (Ensamble: promedio simple)
-2017-02-26,17.9,30.8,21.9,43.0,100,82.0,4.5,5.2,458.5,4.988,Reconstruido (Ensamble: promedio simple)
-2017-02-27,18.3,30.8,23.5,45.0,100,77.0,0.0,5.1,484.3,4.906,Reconstruido (Ensamble: promedio simple)
-2017-02-28,19.7,30.3,23.1,47.0,100,81.0,22.4,4.9,395.3,4.929,Reconstruido (Ensamble: promedio simple)
+2017-02-01,18.7,32.1,23.3,42.0,98,79.0,0.0,5.4,464.5,4.795,Reconstruido (Ensamble: promedio simple)
+2017-02-02,18.0,31.7,23.9,43.0,100,76.0,0.0,4.8,434.8,4.454,Reconstruido (Ensamble: promedio simple)
+2017-02-03,19.0,32.2,24.4,39.0,99,74.0,0.0,5.7,520.8,4.347,Reconstruido (Ensamble: promedio simple)
+2017-02-04,19.8,32.8,24.8,37.0,98,74.0,0.0,5.0,452.1,4.254,Reconstruido (Ensamble: promedio simple)
+2017-02-05,18.3,33.4,24.8,38.0,100,74.0,0.0,5.9,511.3,4.213,Reconstruido (Ensamble: promedio simple)
+2017-02-06,17.4,34.0,24.8,29.0,100,71.0,0.0,6.1,518.1,4.141,Reconstruido (Ensamble: promedio simple)
+2017-02-07,18.3,34.0,24.9,35.0,100,73.0,0.0,6.2,546.7,4.074,Reconstruido (Ensamble: promedio simple)
+2017-02-08,17.9,33.3,25.1,40.0,100,73.0,0.0,5.6,480.6,3.976,Reconstruido (Ensamble: promedio simple)
+2017-02-09,20.0,32.3,25.0,44.0,99,75.0,0.0,5.4,487.0,3.971,Reconstruido (Ensamble: promedio simple)
+2017-02-10,20.0,31.5,24.4,44.0,97,76.0,0.3,5.1,449.8,3.997,Reconstruido (Ensamble: promedio simple)
+2017-02-11,19.9,32.8,24.7,42.0,98,74.0,0.0,5.4,482.3,3.956,Reconstruido (Ensamble: promedio simple)
+2017-02-12,18.8,31.6,23.1,45.0,100,82.0,5.3,4.8,417.7,3.955,Reconstruido (Ensamble: promedio simple)
+2017-02-13,18.3,32.0,23.4,35.0,100,79.0,0.0,5.3,501.1,3.925,Reconstruido (Ensamble: promedio simple)
+2017-02-14,14.7,33.4,22.8,28.0,100,73.0,0.0,6.5,565.8,3.917,Reconstruido (Ensamble: promedio simple)
+2017-02-15,14.1,32.8,23.0,31.0,100,72.0,0.0,6.3,526.1,3.821,Reconstruido (Ensamble: promedio simple)
+2017-02-16,15.9,32.8,23.1,32.0,100,73.0,0.0,5.9,502.9,3.823,Reconstruido (Ensamble: promedio simple)
+2017-02-17,16.9,32.2,22.9,34.0,98,74.0,0.1,6.1,556.3,3.892,Reconstruido (Ensamble: promedio simple)
+2017-02-18,15.5,32.9,22.9,33.0,100,72.0,0.0,7.2,594.6,3.968,Reconstruido (Ensamble: promedio simple)
+2017-02-19,17.6,32.3,23.8,36.0,100,72.0,0.0,6.0,526.5,3.867,Reconstruido (Ensamble: promedio simple)
+2017-02-20,18.3,31.5,22.5,45.0,100,84.0,2.8,4.6,439.0,4.116,Reconstruido (Ensamble: promedio simple)
+2017-02-21,17.6,32.8,24.0,36.0,100,74.0,0.1,6.7,569.8,4.129,Reconstruido (Ensamble: promedio simple)
+2017-02-22,16.2,24.6,21.2,64.0,98,84.0,1.1,2.0,138.7,4.54,Reconstruido (Ensamble: promedio simple)
+2017-02-23,14.0,32.9,22.3,19.0,100,71.0,0.0,7.2,580.2,4.874,Reconstruido (Ensamble: promedio simple)
+2017-02-24,15.5,31.0,22.9,37.0,100,73.0,0.0,4.8,436.8,4.02,Reconstruido (Ensamble: promedio simple)
+2017-02-25,18.3,28.9,21.9,51.0,99,85.0,0.6,3.6,321.5,4.879,Reconstruido (Ensamble: promedio simple)
+2017-02-26,17.9,30.8,21.9,43.0,100,82.0,4.5,5.2,458.5,4.705,Reconstruido (Ensamble: promedio simple)
+2017-02-27,18.3,30.8,23.5,45.0,100,77.0,0.0,5.1,484.3,4.795,Reconstruido (Ensamble: promedio simple)
+2017-02-28,19.7,30.3,23.1,47.0,100,81.0,22.4,4.9,395.3,4.636,Reconstruido (Ensamble: promedio simple)
 2017-03-01,18.3,30.3,22.2,47.0,100,86.0,0.2,4.9,461.8,4.71,Observado
 2017-03-02,16.9,30.8,22.6,40.0,100,80.0,0.1,5.7,522.0,4.49,Observado
 2017-03-03,19.0,29.1,23.5,55.0,98,79.0,0.0,4.7,427.6,4.42,Observado
@@ -2706,7 +2706,7 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2017-05-28,19.3,31.5,24.6,45.0,100,76.0,0.0,5.3,484.0,4.49,Observado
 2017-05-29,19.7,30.0,23.6,54.0,98,81.0,0.0,3.0,295.9,4.42,Observado
 2017-05-30,18.6,32.3,24.5,42.0,100,77.0,0.4,5.9,512.3,4.42,Observado
-2017-05-31,20.2,28.9,23.8,58.0,100,82.0,0.4,2.8,287.9,4.262,Reconstruido (Ensamble: promedio simple)
+2017-05-31,20.2,28.9,23.8,58.0,100,82.0,0.4,2.8,287.9,4.473,Reconstruido (Ensamble: promedio simple)
 2017-06-01,20.7,31.6,24.5,44.0,99,79.0,0.0,4.3,405.5,4.42,Observado
 2017-06-02,20.5,33.5,25.4,43.0,98,76.0,0.1,5.8,521.5,4.42,Observado
 2017-06-03,19.6,33.0,25.3,47.0,100,76.0,0.0,5.2,459.5,4.42,Observado
@@ -2921,37 +2921,37 @@ Fecha,tmp_min_C,tmp_max_C,tmp_media_C,hmd_rel_min_pct,hmd_rel_max_pct,hmd_rel_me
 2017-12-29,19.7,27.6,22.1,58.0,100,89.0,1.2,2.7,307.5,4.42,Observado
 2017-12-30,19.9,29.5,23.0,51.0,100,85.0,25.6,4.3,436.2,4.42,Observado
 2017-12-31,19.2,29.6,22.4,51.0,100,88.0,0.9,4.2,421.5,4.42,Observado
-2018-01-01,18.8,24.9,21.2,71.0,100,92.0,4.2,2.7,262.0,5.14,Reconstruido (Ensamble: promedio simple)
-2018-01-02,18.2,29.1,22.0,51.0,100,86.0,1.3,4.1,400.5,4.978,Reconstruido (Ensamble: promedio simple)
-2018-01-03,19.0,31.5,23.5,45.0,100,78.0,0.1,5.1,441.2,4.418,Reconstruido (Ensamble: promedio simple)
-2018-01-04,19.0,31.9,24.0,42.0,100,76.0,0.0,6.1,542.4,4.252,Reconstruido (Ensamble: promedio simple)
-2018-01-05,18.4,30.8,23.3,43.0,100,78.0,1.9,4.9,435.4,4.144,Reconstruido (Ensamble: promedio simple)
-2018-01-06,18.8,31.2,23.4,44.0,100,78.0,0.0,4.9,461.3,4.149,Reconstruido (Ensamble: promedio simple)
-2018-01-07,18.8,31.0,23.7,43.0,100,76.0,0.1,5.1,472.4,4.05,Reconstruido (Ensamble: promedio simple)
-2018-01-08,17.6,30.9,23.5,43.0,98,74.0,0.0,6.0,482.4,3.96,Reconstruido (Ensamble: promedio simple)
-2018-01-09,18.3,28.0,21.3,55.0,99,87.0,10.4,3.6,337.3,4.429,Reconstruido (Ensamble: promedio simple)
-2018-01-10,17.6,29.7,21.8,45.0,100,82.0,1.2,5.1,484.6,4.296,Reconstruido (Ensamble: promedio simple)
-2018-01-11,16.1,31.0,22.8,43.0,100,77.0,0.0,5.9,517.3,3.979,Reconstruido (Ensamble: promedio simple)
-2018-01-12,18.8,26.8,22.5,58.0,100,80.0,0.0,3.1,288.6,4.729,Reconstruido (Ensamble: promedio simple)
-2018-01-13,19.0,28.5,22.7,50.0,99,80.0,0.0,4.0,394.0,3.92,Reconstruido (Ensamble: promedio simple)
-2018-01-14,17.5,29.9,21.6,47.0,100,86.0,3.0,4.8,420.0,5.118,Reconstruido (Ensamble: promedio simple)
-2018-01-15,17.9,30.6,21.8,45.0,100,86.0,12.7,4.5,448.5,4.839,Reconstruido (Ensamble: promedio simple)
-2018-01-16,19.0,28.7,22.4,52.0,100,85.0,0.0,3.5,375.5,4.627,Reconstruido (Ensamble: promedio simple)
-2018-01-17,18.9,27.3,21.4,58.0,100,88.0,11.2,2.7,284.6,4.592,Reconstruido (Ensamble: promedio simple)
-2018-01-18,19.0,28.3,22.4,53.0,100,84.0,1.6,3.3,371.6,4.001,Reconstruido (Ensamble: promedio simple)
-2018-01-19,18.6,29.7,22.9,49.0,100,82.0,0.0,4.4,443.1,3.979,Reconstruido (Ensamble: promedio simple)
-2018-01-20,19.0,30.5,23.2,47.0,100,81.0,0.0,3.6,370.1,3.836,Reconstruido (Ensamble: promedio simple)
-2018-01-21,19.0,31.3,23.4,42.0,100,80.0,0.0,3.6,340.9,3.767,Reconstruido (Ensamble: promedio simple)
-2018-01-22,19.2,31.6,23.7,44.0,100,80.0,0.0,4.1,365.8,3.677,Reconstruido (Ensamble: promedio simple)
-2018-01-23,19.8,29.0,23.6,54.0,99,80.0,0.0,3.0,302.3,3.663,Reconstruido (Ensamble: promedio simple)
-2018-01-24,17.9,32.2,23.8,37.0,100,75.0,0.0,5.7,516.2,3.596,Reconstruido (Ensamble: promedio simple)
-2018-01-25,17.4,30.3,22.8,49.0,100,81.0,0.0,4.2,394.4,3.49,Reconstruido (Ensamble: promedio simple)
-2018-01-26,17.9,30.3,22.7,50.0,100,81.0,0.0,3.6,348.3,3.431,Reconstruido (Ensamble: promedio simple)
-2018-01-27,16.5,30.7,23.2,45.0,100,78.0,0.0,4.2,372.1,3.183,Reconstruido (Ensamble: promedio simple)
-2018-01-28,17.9,30.7,23.5,48.0,100,80.0,0.0,3.7,323.1,3.348,Reconstruido (Ensamble: promedio simple)
-2018-01-29,18.6,33.0,24.5,42.0,100,75.0,0.0,5.3,463.2,2.886,Reconstruido (Ensamble: promedio simple)
-2018-01-30,18.2,29.3,22.6,58.0,100,86.0,0.1,2.4,223.4,2.84,Reconstruido (Ensamble: promedio simple)
-2018-01-31,16.0,33.4,23.9,40.0,100,76.0,0.0,6.0,539.9,2.649,Reconstruido (Ensamble: promedio simple)
+2018-01-01,18.8,24.9,21.2,71.0,100,92.0,4.2,2.7,262.0,4.961,Reconstruido (Ensamble: promedio simple)
+2018-01-02,18.2,29.1,22.0,51.0,100,86.0,1.3,4.1,400.5,4.84,Reconstruido (Ensamble: promedio simple)
+2018-01-03,19.0,31.5,23.5,45.0,100,78.0,0.1,5.1,441.2,4.35,Reconstruido (Ensamble: promedio simple)
+2018-01-04,19.0,31.9,24.0,42.0,100,76.0,0.0,6.1,542.4,4.24,Reconstruido (Ensamble: promedio simple)
+2018-01-05,18.4,30.8,23.3,43.0,100,78.0,1.9,4.9,435.4,4.128,Reconstruido (Ensamble: promedio simple)
+2018-01-06,18.8,31.2,23.4,44.0,100,78.0,0.0,4.9,461.3,4.134,Reconstruido (Ensamble: promedio simple)
+2018-01-07,18.8,31.0,23.7,43.0,100,76.0,0.1,5.1,472.4,4.052,Reconstruido (Ensamble: promedio simple)
+2018-01-08,17.6,30.9,23.5,43.0,98,74.0,0.0,6.0,482.4,4.012,Reconstruido (Ensamble: promedio simple)
+2018-01-09,18.3,28.0,21.3,55.0,99,87.0,10.4,3.6,337.3,4.448,Reconstruido (Ensamble: promedio simple)
+2018-01-10,17.6,29.7,21.8,45.0,100,82.0,1.2,5.1,484.6,4.314,Reconstruido (Ensamble: promedio simple)
+2018-01-11,16.1,31.0,22.8,43.0,100,77.0,0.0,5.9,517.3,3.974,Reconstruido (Ensamble: promedio simple)
+2018-01-12,18.8,26.8,22.5,58.0,100,80.0,0.0,3.1,288.6,4.73,Reconstruido (Ensamble: promedio simple)
+2018-01-13,19.0,28.5,22.7,50.0,99,80.0,0.0,4.0,394.0,3.857,Reconstruido (Ensamble: promedio simple)
+2018-01-14,17.5,29.9,21.6,47.0,100,86.0,3.0,4.8,420.0,4.991,Reconstruido (Ensamble: promedio simple)
+2018-01-15,17.9,30.6,21.8,45.0,100,86.0,12.7,4.5,448.5,4.648,Reconstruido (Ensamble: promedio simple)
+2018-01-16,19.0,28.7,22.4,52.0,100,85.0,0.0,3.5,375.5,4.412,Reconstruido (Ensamble: promedio simple)
+2018-01-17,18.9,27.3,21.4,58.0,100,88.0,11.2,2.7,284.6,4.351,Reconstruido (Ensamble: promedio simple)
+2018-01-18,19.0,28.3,22.4,53.0,100,84.0,1.6,3.3,371.6,3.75,Reconstruido (Ensamble: promedio simple)
+2018-01-19,18.6,29.7,22.9,49.0,100,82.0,0.0,4.4,443.1,3.708,Reconstruido (Ensamble: promedio simple)
+2018-01-20,19.0,30.5,23.2,47.0,100,81.0,0.0,3.6,370.1,3.572,Reconstruido (Ensamble: promedio simple)
+2018-01-21,19.0,31.3,23.4,42.0,100,80.0,0.0,3.6,340.9,3.49,Reconstruido (Ensamble: promedio simple)
+2018-01-22,19.2,31.6,23.7,44.0,100,80.0,0.0,4.1,365.8,3.41,Reconstruido (Ensamble: promedio simple)
+2018-01-23,19.8,29.0,23.6,54.0,99,80.0,0.0,3.0,302.3,3.363,Reconstruido (Ensamble: promedio simple)
+2018-01-24,17.9,32.2,23.8,37.0,100,75.0,0.0,5.7,516.2,3.338,Reconstruido (Ensamble: promedio simple)
+2018-01-25,17.4,30.3,22.8,49.0,100,81.0,0.0,4.2,394.4,3.257,Reconstruido (Ensamble: promedio simple)
+2018-01-26,17.9,30.3,22.7,50.0,100,81.0,0.0,3.6,348.3,3.215,Reconstruido (Ensamble: promedio simple)
+2018-01-27,16.5,30.7,23.2,45.0,100,78.0,0.0,4.2,372.1,3.001,Reconstruido (Ensamble: promedio simple)
+2018-01-28,17.9,30.7,23.5,48.0,100,80.0,0.0,3.7,323.1,3.199,Reconstruido (Ensamble: promedio simple)
+2018-01-29,18.6,33.0,24.5,42.0,100,75.0,0.0,5.3,463.2,2.789,Reconstruido (Ensamble: promedio simple)
+2018-01-30,18.2,29.3,22.6,58.0,100,86.0,0.1,2.4,223.4,2.755,Reconstruido (Ensamble: promedio simple)
+2018-01-31,16.0,33.4,23.9,40.0,100,76.0,0.0,6.0,539.9,2.552,Reconstruido (Ensamble: promedio simple)
 2018-02-01,18.3,32.9,24.8,43.0,100,74.0,0.0,6.2,531.0,2.63,Observado
 2018-02-02,20.7,30.1,24.3,49.0,98,78.0,0.0,4.8,404.7,2.63,Observado
 2018-02-03,20.2,29.8,23.7,51.0,98,82.0,0.5,3.4,320.5,2.63,Observado

@@ -5,6 +5,8 @@ Nov 26, 2026 · @OScar
 ## Cómo usar esta guía
 
 > **Actualización del 27 de noviembre:** la fuga de datos del deep learning descrita en esta guía ya fue **corregida** (versiones v3 a v4.2) y el modelo final es un ensamble de la red v4.2 con el método de árboles. Las secciones de fuga se conservan para explicar el problema ante el jurado. Los resultados vigentes están en **"Modelo final y resultados"**.
+>
+> **Actualización del 29 de noviembre (auditoría de fuga):** una segunda revisión externa pidió repetir la prueba de perturbación con todo lo que depende del caudal. Se encontró que el escalador del canal de caudal tomaba su rango de toda la serie, incluidos los días ocultos. Se corrigió, el relleno de entrenamiento pasó a usar la climatología sin el propio día y el ensamble usa ahora una **regla única** (promedio 50/50) en las tres estaciones. Se repitieron las nueve validaciones: la auditoría da 0,000000 y el NSE cambió menos de 0,01. Las cifras de esta guía ya están actualizadas.
 
 La metodología de árboles es defendible tal como está. La de deep learning tiene una fuga de datos grave que hay que corregir o declarar antes de la sustentación: el caudal real del día a estimar entra en la ventana de entrada, y por eso el CNN-BiLSTM muestra NSE 0,98. Al ocultarle ese dato, como ocurre en un vacío real, el mismo modelo baja a NSE 0,08–0,34 (sección de fuga de datos).
 
@@ -232,17 +234,19 @@ La prueba se hizo en las tres estaciones con los modelos ya entrenados, sin reen
 
 ## Modelo final y resultados (actualizado el 27 de noviembre)
 
-> **Frase para el jurado:** "El modelo final alcanza NSE de 0,75–0,78 en días aislados en Santander y Totoró (sin los picos aislados en Santander) y de 0,75 en Buga en 2016–2018; el desempeño baja en años con crecientes extremas y en vacíos largos."
+> **Frase para el jurado:** "El modelo final alcanza NSE de 0,74–0,78 en días aislados en Santander y Totoró (sin los picos aislados en Santander) y de 0,74 en Buga en 2016–2018; el desempeño baja en años con crecientes extremas y en vacíos largos."
 
 El modelo final es el mismo en las tres estaciones: un **ensamble híbrido** que combina la red v4.2 con el método de árboles sin fuga. Solo cambia la arquitectura de la red y la forma de combinar las dos predicciones.
 
 | Estación | Modelo final | Red del ensamble | NSE medio E1–E3 (protocolo B) | Umbral | Días reconstruidos |
 | --- | --- | --- | --- | --- | --- |
-| Buga | Ensamble 50 % red + 50 % árboles | BiLSTM | 0,410 | 100 días | 126 |
-| Santander | Ensamble 50 % red + 50 % árboles | CNN-BiLSTM | 0,454 | 30 días | 5 |
-| Totoró | Ensamble selección por distancia (≈ 50/50) | CNN-BiLSTM | 0,597 | 100 días | 73 |
+| Buga | Ensamble 50 % red + 50 % árboles | BiLSTM | 0,407 | 100 días | 126 |
+| Santander | Ensamble 50 % red + 50 % árboles | CNN-BiLSTM | 0,453 | 30 días | 5 |
+| Totoró | Ensamble 50 % red + 50 % árboles | CNN-BiLSTM | 0,594 | 100 días | 73 |
 
 En Totoró se restauraron 502 días con caudal medido que la limpieza original de los cuadernos había descartado por tener variables climáticas faltantes; por eso los días reconstruidos bajaron de 256 a 73. No afecta las métricas de validación.
+
+La regla es la misma en las tres estaciones. Antes se elegía por estación el ensamble de mayor NSE medio en la misma validación que se reporta, y Totoró usaba la selección por distancia (árboles si hay un dato observado a 1 día, red si no). La revisión señaló que eso es un grado de libertad y un sesgo de selección; en Totoró ambas reglas empatan (0,594 frente a 0,596, dentro de la variación entre corridas).
 
 ### Cómo se llegó al modelo final
 
@@ -250,9 +254,10 @@ En Totoró se restauraron 502 días con caudal medido que la limpieza original d
 2. **v4, red híbrida (probada primero en Buga).** Canal de máscara, relleno por interpolación, entrenamiento con tres modos de ocultamiento, lluvia antecedente (P\_7d, P\_30d) y objetivo residual: la red predice la corrección sobre el relleno. Fundamento: GRU-D (Che et al., 2018), BRITS (Cao et al., 2018) y SAITS (Du et al., 2023).
 3. **v4.1, correcciones de una revisión externa.** Máscaras solo en el tramo con caudal observado, purga antes del EarlyStopping, XGBoost entrenado con los mismos vacíos que la red, métricas agregadas y criterio de selección de arquitectura (v4-7) fijado antes de correr.
 4. **v4.2, vacíos largos.** Relleno amortiguado hacia la climatología (decaimiento de GRU-D, τ = 15 días), canales de distancia al dato observado y calendario diario continuo.
-5. **Validación con el protocolo del notebook de árboles y ensamble.** Con el mismo protocolo para todos, el ensamble red + árboles fue el mejor método sin fuga en las tres estaciones. La regla de decisión (mayor NSE medio en E1, E2 y E3) se fijó antes de ver los resultados de Buga y Totoró.
+5. **Validación con el protocolo del notebook de árboles y ensamble.** Con el mismo protocolo para todos, el ensamble red + árboles fue el método sin fuga más consistente en las tres estaciones.
+6. **Auditoría de fuga (29 de noviembre).** Escalador del canal de caudal ajustado solo con días visibles, climatología sin el propio día al entrenar (leave-one-out) y regla única de ensamble. Se repitieron las nueve validaciones y la reconstrucción final.
 
-**Sin fuga en ninguna etapa:** prueba de perturbación (cambio de 0,000000 en la entrada), máscaras que ocultan en todas las ventanas, árboles con rezagos calculados después de ocultar, método elegido con validación cruzada y comprobación final de que ningún valor observado cambió.
+**Sin fuga en ninguna etapa:** prueba de perturbación (cambio de 0,000000 en la entrada), auditoría completa que altera el caudal de todos los días ocultos y reconstruye climatología, escaladores, relleno, distancias y matriz de árboles (0,000000), máscaras que ocultan en todas las ventanas, árboles con rezagos calculados después de ocultar, regla única de ensamble y comprobación final de que ningún valor observado cambió.
 
 ### Resultados para el documento: oficial y mejores NSE válidos
 
@@ -260,27 +265,24 @@ En Totoró se restauraron 502 días con caudal medido que la limpieza original d
 
 | Estación | Modelo final | NSE E1 | NSE E2 | NSE E3 | KGE E1 | MAE E1 (m³/s) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Buga | Ensamble 50/50 (BiLSTM + árboles) | 0,488 | 0,480 | 0,261 | 0,542 | 0,67 |
-| Santander | Ensamble 50/50 (CNN-BiLSTM + árboles) | 0,661 | 0,601 | 0,101 | 0,694 | 1,56 |
-| Totoró | Ensamble selección por distancia (CNN-BiLSTM + árboles) | 0,768 | 0,706 | 0,318 | 0,822 | 0,13 |
+| Buga | Ensamble 50/50 (BiLSTM + árboles) | 0,489 | 0,475 | 0,256 | 0,541 | 0,67 |
+| Santander | Ensamble 50/50 (CNN-BiLSTM + árboles) | 0,657 | 0,598 | 0,103 | 0,701 | 1,58 |
+| Totoró | Ensamble 50/50 (CNN-BiLSTM + árboles) | 0,777 | 0,706 | 0,298 | 0,811 | 0,12 |
 
-**Mejor NSE válido por estación y tipo de vacío.** Cada valor lleva su método, protocolo y condición; sin esa etiqueta no se puede citar.
+**NSE del mismo modelo final con condición declarada.** No son máximos escogidos entre métodos después de ver los resultados (la revisión señaló que eso es sesgo de selección): es siempre el ensamble 50/50, evaluado en un tramo o sin los picos aislados.
 
-| Estación | Vacío | Mejor NSE | Método | Protocolo y condición | Script de origen |
-| --- | --- | --- | --- | --- | --- |
-| Buga | E1 | **0,752** | Ensamble selección por distancia | B, tramo 2016–2018 | `validacion_cruzada_ensamble.py` |
-| Buga | E2 | **0,702** | Ensamble 50/50 | B, tramo 2016–2018 | `validacion_cruzada_ensamble.py` |
-| Buga | E3 | 0,416 | CNN-BiLSTM v4.1 | A, bloque final | `2026-11-26-DL_v4_1_Buga.ipynb` |
-| Santander | E1 | **0,752** | Ensamble 50/50 | B, sin picos aislados (sensibilidad) | `validacion_cruzada_ensamble.py` |
-| Santander | E2 | 0,685 | Ensamble 50/50 | B, sin picos aislados (sensibilidad) | `validacion_cruzada_ensamble.py` |
-| Santander | E3 | 0,104 | Árboles (XGBoost, mismo bloque) | A, bloque final | `2026-11-26-DL_v4_2_Santander.ipynb` |
-| Totoró | E1 | **0,790** | Ensamble 50/50 | B, sin picos aislados (con todos: 0,780) | `validacion_cruzada_ensamble.py` |
-| Totoró | E2 | **0,712** | Ensamble 50/50 | B, sin picos aislados (con todos: 0,707) | `validacion_cruzada_ensamble.py` |
-| Totoró | E3 | 0,326 | CNN-BiLSTM v4.2 (red sola) | B, sin picos aislados (con todos: 0,322) | `validacion_cruzada_ensamble.py` |
+| Estación | Condición | NSE E1 | NSE E2 | NSE E3 |
+| --- | --- | --- | --- | --- |
+| Buga | Tramo 2016–2018 (el del protocolo A) | **0,744** | 0,695 | 0,343 |
+| Buga | Sin picos aislados | 0,575 | 0,560 | 0,279 |
+| Santander | Sin picos aislados | **0,744** | 0,688 | 0,093 |
+| Santander | Tramo desde 2017-09 (el del protocolo A) | **0,716** | 0,658 | 0,034 |
+| Totoró | Sin picos aislados | **0,788** | **0,713** | 0,303 |
+| Totoró | Todos los días (resultado oficial) | **0,777** | **0,706** | 0,298 |
 
 **Excluidos por tener fuga (no usar en el documento):** DL v2 (NSE 0,96–0,99) y los árboles con rezagos calculados antes de ocultar en vacíos de varios días.
 
-**Cómo citarlos sin que el jurado los impugne:** el NSE oficial del modelo final va en la tabla principal; los mejores valores se presentan como análisis complementario, siempre con su condición ("0,75 en Buga en 2016–2018", "0,75 en Santander sin picos aislados"). Todos están en `tabla_resultados_finales.xlsx`, hojas `Resultados_modelo_final` y `Mejores_NSE_validos`, generadas por `consolidar_resultados.py`.
+**Cómo citarlos sin que el jurado los impugne:** el NSE oficial del modelo final va en la tabla principal; los mejores valores se presentan como análisis complementario, siempre con su condición ("0,74 en Buga en 2016–2018", "0,74 en Santander sin picos aislados"). Todos están en `tabla_resultados_finales.xlsx`, hojas `Resultados_modelo_final` y `Mejores_NSE_validos`, generadas por `consolidar_resultados.py`.
 
 ### Cómo leer las dos tablas
 
@@ -292,31 +294,31 @@ La tabla oficial dice cómo funciona el modelo **en general**; la de mejores val
 
 | Condición | Qué se hace | Por qué sube el NSE | Cómo citarlo |
 | --- | --- | --- | --- |
-| **2016–2018** (Buga 0,752 y 0,702) | Las mismas predicciones de la tabla oficial, evaluadas solo en el tramo que usaban los notebooks v4.x | Deja fuera 2010, con crecientes de hasta 44 m³/s que ningún método reconstruye bien | "En 2016–2018, el modelo alcanza NSE de 0,75 en días aislados" |
-| **Sin picos aislados** (Santander 0,752 y 0,685; Totoró 0,790 y 0,712) | Se excluyen los días en que el caudal se multiplica por más de 5 y al día siguiente cae a menos de la mitad (18 en Santander, 1 en Totoró). Criterio fijado antes de calcular | Son días que parecen errores de registro; en Santander, el 0,7 % de los días baja el NSE de 0,75 a 0,66 | "Excluyendo 18 picos aislados de un día (0,7 % de los datos), el NSE en Santander sube a 0,75" |
+| **2016–2018** (Buga 0,744 y 0,695) | Las mismas predicciones de la tabla oficial, evaluadas solo en el tramo que usaban los notebooks v4.x | Deja fuera 2010, con crecientes de hasta 44 m³/s que ningún método reconstruye bien | "En 2016–2018, el modelo alcanza NSE de 0,74 en días aislados" |
+| **Sin picos aislados** (Santander 0,744 y 0,688; Totoró 0,788 y 0,713) | Se excluyen los días en que el caudal se multiplica por más de 5 y al día siguiente cae a menos de la mitad (18 en Santander, 1 en Totoró). Criterio fijado antes de calcular | Son días que parecen errores de registro; en Santander, el 0,7 % de los días baja el NSE de 0,74 a 0,66 | "Excluyendo 18 picos aislados de un día (0,7 % de los datos), el NSE en Santander sube a 0,74" |
 | **Protocolo A** (Buga E3 0,416; Santander E3 0,104) | Notebooks v4.x: se entrena con el pasado y se evalúa el tramo final | Es otra forma de evaluar, no otra condición de los datos | "En la evaluación cronológica, la CNN-BiLSTM alcanza 0,42 en vacíos de hasta 100 días en Buga" |
 
 **Ejemplo con Buga, días sueltos:**
 
 | Qué se mide | NSE | Qué significa |
 | --- | --- | --- |
-| Toda la serie 2010–2018 (oficial) | 0,488 | Desempeño general, incluidas las crecientes de 2010 |
-| Solo 2016–2018 | 0,752 | El mismo modelo en años sin crecientes extremas |
-| Sin picos aislados | 0,574 | El mismo modelo sin los 9 días sospechosos |
+| Toda la serie 2010–2018 (oficial) | 0,489 | Desempeño general, incluidas las crecientes de 2010 |
+| Solo 2016–2018 | 0,744 | El mismo modelo en años sin crecientes extremas |
+| Sin picos aislados | 0,575 | El mismo modelo sin los 9 días sospechosos |
 
 Es como un estudiante con 3,5 de promedio en toda la carrera y 4,5 en los dos últimos años: en la hoja de vida va el promedio general, y el 4,5 se menciona como "en los dos últimos años".
 
 **Lo que no se puede hacer:**
 
-1. Poner el mejor valor sin su condición ("NSE de 0,75 en Buga" sin decir "en 2016–2018").
+1. Poner el mejor valor sin su condición ("NSE de 0,74 en Buga" sin decir "en 2016–2018").
 2. Tomar el mejor valor de cada celda y presentarlo como el desempeño del modelo: cada uno viene de una condición distinta.
 3. Usar los valores excluidos: la DL v2 veía el caudal del día que debía adivinar, y los árboles con rezagos calculados antes de ocultar tenían el caudal real de los otros días ocultos (0,50–0,79 en vacíos largos, frente a −0,25 a 0,11 sin esa ventaja).
 
 **Cómo queda en el documento:**
 
-> **Tabla principal:** NSE del modelo final con validación cruzada en toda la serie (Buga 0,49; Santander 0,66; Totoró 0,77 en días aislados).
+> **Tabla principal:** NSE del modelo final con validación cruzada en toda la serie (Buga 0,49; Santander 0,66; Totoró 0,78 en días aislados).
 >
-> **Análisis complementario:** el desempeño depende del periodo y de la calidad del registro. En 2016–2018, Buga alcanza 0,75; excluyendo picos aislados de un día, Santander alcanza 0,75 y Totoró 0,79. En vacíos de hasta 100 días el desempeño es bajo en todas las estaciones (0,10–0,42).
+> **Análisis complementario:** el desempeño depende del periodo y de la calidad del registro. En 2016–2018, Buga alcanza 0,74; excluyendo picos aislados de un día, Santander alcanza 0,74 y Totoró 0,79. En vacíos de hasta 100 días el desempeño es bajo en todas las estaciones (0,10–0,30).
 
 ### Dos protocolos de evaluación: no se comparan entre sí
 
@@ -343,16 +345,16 @@ E1 = días sueltos, E2 = vacíos de hasta 3 días, E3 = vacíos de hasta 100 dí
 
 | Método | Buga E1 | Buga E2 | Buga E3 | Santander E1 | Santander E2 | Santander E3 | Totoró E1 | Totoró E2 | Totoró E3 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Ensamble 50/50** | 0,488 | 0,480 | **0,261** | 0,660 | 0,601 | **0,101** | **0,780** | **0,707** | 0,304 |
-| Ensamble selección por distancia | **0,510** | 0,482 | 0,182 | **0,669** | 0,578 | 0,038 | 0,768 | 0,706 | 0,318 |
-| Red v4.2 sola | 0,419 | 0,418 | 0,162 | 0,609 | 0,553 | 0,038 | 0,768 | 0,677 | **0,322** |
-| Árboles sin fuga | 0,509 | **0,483** | 0,000 | 0,657 | **0,609** | −0,247 | 0,767 | 0,694 | 0,106 |
+| **Ensamble 50/50 (modelo final)** | 0,489 | 0,475 | **0,256** | 0,657 | 0,598 | **0,103** | **0,777** | **0,706** | 0,298 |
+| Ensamble selección por distancia | 0,507 | 0,477 | 0,188 | **0,669** | 0,572 | 0,039 | 0,762 | **0,706** | 0,321 |
+| Red v4.2 sola | 0,420 | 0,412 | 0,170 | 0,613 | 0,547 | 0,039 | 0,767 | 0,679 | **0,324** |
+| Árboles sin fuga | **0,510** | **0,482** | 0,009 | 0,657 | **0,609** | −0,247 | 0,762 | 0,695 | 0,083 |
 | Interpolación lineal | 0,363 | 0,330 | −0,832 | 0,612 | 0,538 | −0,098 | 0,773 | 0,672 | 0,019 |
-| *Árboles como en el notebook ML (no comparable)* | *0,535* | *0,536* | *0,516* | *0,668* | *0,666* | *0,499* | *0,786* | *0,790* | *0,791* |
+| *Árboles como en el notebook ML (no comparable)* | *0,540* | *0,534* | *0,521* | *0,668* | *0,666* | *0,499* | *0,789* | *0,787* | *0,795* |
 
 La última fila calcula los rezagos con el caudal real de los otros días ocultos. En vacíos de varios días eso infla el resultado; en días sueltos la diferencia es pequeña, así que los resultados publicados del notebook de árboles (que solo evalúa días sueltos) siguen siendo válidos.
 
-El ensamble es el único método positivo en los nueve casos. Los árboles ganan o empatan en días sueltos y vacíos cortos, pero colapsan en vacíos largos.
+El ensamble 50/50 tiene el mayor NSE medio en Buga y Santander y empata con la selección por distancia en Totoró. Los árboles ganan o empatan en días sueltos y vacíos cortos, pero colapsan en vacíos largos.
 
 &#91;embedded content: validacion\_cruzada\_E1/E2/E3 de cada estación · 10 particiones · NSE agregado\]
 
@@ -360,7 +362,7 @@ La ventaja del modelo final es mayor donde los árboles colapsan en vacíos larg
 
 ### Por qué Buga baja en toda la serie
 
-En el mismo tramo que el protocolo A (feb. 2016 – oct. 2018), el modelo final de Buga da **0,748 en E1 y 0,702 en E2**, igual o mejor que la BiLSTM del protocolo A. La caída a 0,49 en toda la serie viene de **2010** (variabilidad 1,12; picos de hasta 44,4 m³/s; NSE del ensamble 0,24) y de **2014** (NSE 0,44). En esos años todos los métodos caen, incluidos los árboles y la interpolación.
+En el mismo tramo que el protocolo A (feb. 2016 – oct. 2018), el modelo final de Buga da **0,744 en E1 y 0,695 en E2**, igual o mejor que la BiLSTM del protocolo A. La caída a 0,49 en toda la serie viene de **2010** (variabilidad 1,12; picos de hasta 44,4 m³/s; NSE del ensamble 0,24) y de **2014** (NSE 0,43). En esos años todos los métodos caen, incluidos los árboles y la interpolación.
 
 En 2010 hay señales de registros dudosos: picos de **un solo día** (de 3,3 a 33,5 m³/s con 4,7 mm de lluvia, y 9,3 al día siguiente), picos grandes en meses con poca lluvia mientras noviembre–diciembre, el periodo más lluvioso, no supera 18 m³/s, y tramos planos que sugieren datos estimados. Se debe verificar con IDEAM; no se modificó ningún dato.
 
@@ -370,11 +372,11 @@ Criterio fijado **antes** de calcular: el caudal supera 5 veces el del día ante
 
 | Modelo final · NSE (protocolo B) | E1 con todos | E1 sin picos | E2 con todos | E2 sin picos | E3 con todos | E3 sin picos |
 | --- | --- | --- | --- | --- | --- | --- |
-| Buga | 0,488 | 0,574 | 0,480 | 0,566 | 0,261 | 0,289 |
-| Santander | 0,661 | **0,752** | 0,601 | 0,685 | 0,101 | 0,093 |
-| Totoró | **0,768** | **0,778** | **0,706** | **0,709** | 0,318 | 0,322 |
+| Buga | 0,489 | 0,575 | 0,475 | 0,560 | 0,256 | 0,279 |
+| Santander | 0,657 | **0,744** | 0,598 | 0,688 | 0,103 | 0,093 |
+| Totoró | **0,777** | **0,788** | **0,706** | **0,713** | 0,298 | 0,303 |
 
-En negrita, los valores de 0,70 o más. En Santander, excluir el 0,7 % de los días sube el NSE de días sueltos de 0,66 a 0,75. El resultado principal es el NSE con todos los días; el NSE sin picos es un análisis de sensibilidad y se presenta como tal. El criterio no se ajustó para alcanzar un valor objetivo.
+En negrita, los valores de 0,70 o más. En Santander, excluir el 0,7 % de los días sube el NSE de días sueltos de 0,66 a 0,74. El resultado principal es el NSE con todos los días; el NSE sin picos es un análisis de sensibilidad y se presenta como tal. El criterio no se ajustó para alcanzar un valor objetivo.
 
 ### Qué afirmar y qué no
 
@@ -382,8 +384,8 @@ En negrita, los valores de 0,70 o más. En Santander, excluir el 0,7 % de los d�
 | --- | --- |
 | Con el mismo protocolo, el ensamble red v4.2 + árboles es el método más consistente en las tres estaciones | Que el modelo tiene NSE mayor de 0,70 en las tres estaciones en toda la serie |
 | La red sola supera a los árboles en el promedio de los tres tipos de vacío, porque no colapsa en vacíos largos | Que la red sola supera a los árboles en días aislados (ahí empatan o ganan los árboles) |
-| NSE de 0,75–0,78 en días aislados en Santander (sin picos aislados) y Totoró, y de 0,75 en Buga en 2016–2018 | Que el NSE alto de la v2 (0,96–0,99) era real: tenía fuga |
-| La serie final no tiene fuga y su integridad se comprueba en el código | Que los vacíos largos se reconstruyen bien: el mejor NSE es 0,10–0,32 |
+| NSE de 0,74–0,78 en días aislados en Santander (sin picos aislados) y Totoró, y de 0,74 en Buga en 2016–2018 | Que el NSE alto de la v2 (0,96–0,99) era real: tenía fuga |
+| La serie final no tiene fuga y su integridad se comprueba en el código | Que los vacíos largos se reconstruyen bien: el NSE oficial es 0,10–0,30 |
 
 **Limitaciones a declarar:** hiperparámetros heredados de la búsqueda Hyperband de la v2; bloques anidados en el protocolo A; no se calculó el ensamble con el protocolo A (solo sus componentes); Santander reconstruye solo 5 días con el umbral de 30 días; picos dudosos en Buga 2010 y Santander pendientes de verificar con IDEAM.
 
@@ -415,17 +417,21 @@ Practica estas respuestas en voz alta; cada una debería caber en 30–60 segund
 
 **12. ¿Qué aporta el modelo frente al promedio histórico?** Usar solo el promedio histórico del día del año da NSE negativo en Buga. Cualquier modelo con NSE mayor que 0 aporta información por encima de la climatología.
 
-**13. ¿Cuál es su modelo final y por qué un ensamble?** Un ensamble de la red v4.2 con el método de árboles sin fuga. Los árboles aciertan cuando hay vecinos observados y la red cuando no los hay; como sus errores no coinciden, combinarlos reduce el error. Con el mismo protocolo fue el mejor en las tres estaciones y el único positivo en los nueve casos.
+**13. ¿Cuál es su modelo final y por qué un ensamble?** Un ensamble de la red v4.2 con el método de árboles sin fuga. Los árboles aciertan cuando hay vecinos observados y la red cuando no los hay; como sus errores no coinciden, combinarlos reduce el error. Con el mismo protocolo tiene el mayor NSE medio en Buga y Santander y empata en Totoró, y nunca colapsa en vacíos largos como los árboles. Se combina con una regla única (50/50) en las tres estaciones.
 
-**14. ¿Por qué en Buga el NSE es 0,75 en un protocolo y 0,49 en el otro?** Porque evalúan periodos distintos. En 2016–2018 el modelo final da 0,75 con cualquiera de los dos protocolos; la serie completa incluye 2010, con picos de hasta 44 m³/s que todos los métodos subestiman.
+**14. ¿Por qué en Buga el NSE es 0,74 en un protocolo y 0,49 en el otro?** Porque evalúan periodos distintos. En 2016–2018 el modelo final da 0,74–0,75 con cualquiera de los dos protocolos; la serie completa incluye 2010, con picos de hasta 44 m³/s que todos los métodos subestiman.
 
 **15. ¿Excluyó datos para mejorar el NSE?** No en el resultado principal. El análisis sin picos aislados es de sensibilidad, con un criterio fijado antes de calcular y aplicado igual en las tres estaciones. La serie no se modificó.
 
-**16. ¿Cómo eligió el método sin mirar la prueba?** Con validación cruzada de 10 particiones sobre días observados, y una regla fijada de antemano: mayor NSE medio en E1, E2 y E3. Los días que se reconstruyen nunca entran en la decisión.
+**16. ¿Cómo eligió el método sin sesgo de selección?** Respuesta honesta: al principio se elegía por estación el ensamble de mayor NSE medio en la misma validación que se reporta, y eso es sesgo de selección. Tras la revisión se fijó una regla única (50/50) para las tres estaciones; en Totoró, la única que cambió, la diferencia es 0,002. La arquitectura sí viene de un criterio fijado de antemano, pero aplicado al protocolo A, cuyos días también se evalúan en el B; en el protocolo A las arquitecturas difieren en 0,02 NSE o menos en E1 y E2, así que ese sesgo es pequeño. Los días que se reconstruyen nunca entran en la decisión.
 
 **17. ¿Por qué sus árboles dan 0,66 en el notebook y aquí menos?** En días sueltos la diferencia es pequeña (0,668 frente a 0,657 en Santander). En vacíos de varios días, calcular los rezagos antes de ocultar deja pasar el caudal de los otros días ocultos; sin esa fuga, los árboles colapsan en vacíos largos.
 
 **18. ¿Qué haría para mejorar Santander?** Usar lluvia satelital sobre la cuenca (CHIRPS) o el caudal de una estación vecina como entrada, y verificar con IDEAM los 18 picos aislados.
+
+**19. ¿Cómo sabe que no queda fuga?** Con una auditoría que altera el caudal de todos los días ocultos de un pliegue (+5 en log) y reconstruye todo lo que depende del caudal: climatología, escaladores, relleno amortiguado, canales de distancia, ventanas, objetivo residual y matriz de los árboles. Nada cambia (0,000000). La primera vez encontró que el escalador del canal de caudal usaba el rango de los días ocultos; se corrigió, se repitieron las nueve validaciones y el NSE cambió menos de 0,01. Script: `auditoria_fuga_validacion.py`.
+
+**20. ¿La climatología del relleno incluye el día que se evalúa?** No. En validación se calcula sin los días de prueba ni de EarlyStopping, y al entrenar cada muestra usa la climatología sin su propio día (leave-one-out), para que el relleno sea igual de difícil al entrenar que al evaluar. El efecto medido de quitar ese día es el 0,1 % del residuo.
 
 ## Fórmulas y glosario
 

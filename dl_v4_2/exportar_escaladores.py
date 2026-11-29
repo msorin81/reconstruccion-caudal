@@ -1,5 +1,5 @@
 """Exporta los escaladores de los modelos finales (reconstruccion_final.py) a JSON para la aplicación.
-Reproduce exactamente los pasos y semillas de reconstruccion_final.py (sin reentrenar) y verifica
+Lee los escaladores que guarda reconstruccion_final.py (escaladores_final_{EST}.json) y verifica
 que, con los escaladores exportados, la red reproduce las predicciones de la serie final publicada.
 Uso: python exportar_escaladores.py <Buga|Santander|Totoro>
 """
@@ -25,41 +25,28 @@ from sklearn.preprocessing import MinMaxScaler
 ESTACION = g["ESTACION"]; N, IDX_OBS, OBS, QLOG = g["N_DIAS"], g["IDX_OBS"], g["OBS"], g["QLOG"]
 ARQ = {"Buga": "BiLSTM_v2", "Santander": "CNN_BiLSTM_v2", "Totoro": "CNN_BiLSTM_v2"}[ESTACION]
 
-# ── Mismos pasos y semillas que reconstruccion_final.py ─────────────────────
-sx = MinMaxScaler().fit(g["ARR"]); sp = MinMaxScaler().fit(g["PEXT"])
-g["fijar_climatologia"](N)
-rng = np.random.default_rng(2026)
-es_mask = np.zeros(N, bool); k = int(IDX_OBS[0])
-while k <= IDX_OBS[-1]:
-    largo = int(rng.integers(1, 4))
-    if rng.random() < 0.10:
-        es_mask[k:k + largo] = True
-    k += largo
-es_mask &= OBS
-i_tr = IDX_OBS[~es_mask[IDX_OBS]]
-r2 = np.random.default_rng(42); bs, ys = [], []
-for modo in g["MODOS_ENTRENAMIENTO"]:
-    _, b_ = g["construir_secuencias_v4"](i_tr, sx, sp, ocultos=es_mask, modo=modo, rng=r2)
-    bs.append(b_); ys.append(QLOG[i_tr])
-b_tr, yl = np.concatenate(bs), np.concatenate(ys)
-sr = MinMaxScaler().fit((yl - b_tr).reshape(-1, 1))
+# ── Escaladores guardados por reconstruccion_final.py (con las correcciones A y B) ──
+salida = json.load(open(f"escaladores_final_{ESTACION}.json", encoding="utf-8"))
+def esc(mn, sc):
+    m = MinMaxScaler(); m.min_, m.scale_ = np.array(mn), np.array(sc)
+    m.n_features_in_ = len(mn); return m
+sx, sp, sr = esc(salida["sx_min"], salida["sx_scale"]), esc(salida["sp_min"], salida["sp_scale"]),              esc(salida["sr_min"], salida["sr_scale"])
+g["fijar_climatologia"](N)                         # la reconstrucción usa todos los observados
 
 # ── Verificación: la red con estos escaladores reproduce la serie final ─────
 serie = pd.read_excel(f"{ESTACION}_caudal_reconstruccion_final.xlsx", sheet_name="Serie")
-rec = serie["Fuente"].str.startswith("Reconstruido").values
-idx_rec = np.where(rec)[0]
+serie = serie[serie["Fuente"].str.startswith("Reconstruido")]
+# por fecha: la serie publicada puede tener más filas que la del notebook (observados restaurados)
+idx_rec = g["FECHAS"].get_indexer(pd.to_datetime(serie["Fecha"]))
+assert (idx_rec >= 0).all(), "Fechas reconstruidas fuera del calendario del notebook"
 modelo = tf.keras.models.load_model(f"modelo_final_{ARQ}_{ESTACION}.keras")
 X, b = g["construir_secuencias_v4"](idx_rec, sx, sp)
 p = np.maximum(np.expm1(b + sr.inverse_transform(modelo.predict(X, verbose=0).reshape(-1, 1)).ravel()), 0)
-ref = serie[f"Pred: {ARQ} v4.2"].values[idx_rec]
+ref = serie[f"Pred: {ARQ} v4.2"].values
 dif = float(np.max(np.abs(p - ref))) if len(ref) else 0.0
 print(f"{ESTACION}: diferencia máxima con la serie publicada = {dif:.6f} m3/s")
 assert dif < 1e-3, "Los escaladores no reproducen la serie final"
 
-salida = dict(estacion=ESTACION, arquitectura=ARQ, features=g["FEATURES_V2"], features_p=g["FEATURES_P"],
-              sx_min=sx.min_.tolist(), sx_scale=sx.scale_.tolist(), sp_min=sp.min_.tolist(), sp_scale=sp.scale_.tolist(),
-              sr_min=sr.min_.tolist(), sr_scale=sr.scale_.tolist(), tau_dias=g["TAU_DIAS"], ext_dias=g["EXT_DIAS"],
-              window=g["WINDOW"], horizon=g["HORIZON"])
 os.makedirs(os.path.join(BASE, "modelos_app"), exist_ok=True)
 json.dump(salida, open(os.path.join(BASE, "modelos_app", f"escaladores_{ESTACION}.json"), "w", encoding="utf-8"), indent=1)
 import shutil

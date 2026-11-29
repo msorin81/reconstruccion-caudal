@@ -41,6 +41,11 @@ Métodos
         prueba w = 0, 0,1, …, 1 en el conjunto de ESTOPPING y se elige el de mayor NSE.
         Los pesos NUNCA se eligen con la prueba.
 
+Correcciones tras la auditoría de fuga (29-nov-2026; ver sección 3b y auditoria_fuga_validacion.py)
+  A. El escalador del canal de caudal se ajusta solo con los días visibles del pliegue.
+  B. En entrenamiento, el relleno de cada muestra usa la climatología sin su propio día.
+  Con A, la prueba de perturbación completa (todo lo que ve el modelo) da 0,000000.
+
 Referencias (verificar datos bibliográficos antes de citarlas)
   - Wolpert (1992). Stacked generalization. Neural Networks 5.
   - Breiman (1996). Stacked regressions. Machine Learning 24.
@@ -185,6 +190,48 @@ def construir_red(shape):
     return m
 
 
+# ── 3b. Correcciones de la auditoría de fuga (29-nov-2026, auditoria_fuga_validacion.py) ──
+# CORRECCIÓN A — escalador del canal de caudal SOLO con días visibles. Antes sx se ajustaba
+#   sobre ARR, cuya columna 0 contiene el caudal de TODOS los días (también los ocultos), y el
+#   rango de normalización dependía de los días de prueba en 2–4 de 10 particiones.
+# CORRECCIÓN B — climatología leave-one-out en entrenamiento. El día objetivo de cada muestra
+#   de entrenamiento se quita de la climatología con la que se arma SU relleno, para que el
+#   relleno sea igual de difícil al entrenar que al evaluar (efecto medido: 0,1 % del residuo).
+_D = np.arange(1, 367)
+_CIRC = np.abs(_D[:, None] - _D[None, :]); _CIRC = np.minimum(_CIRC, 366 - _CIRC) <= 15   # ventana 31 d
+
+
+def escalador_x_visible(visibles):
+    a = g["ARR"].copy()
+    a[~visibles, 0] = np.mean(QLOG[visibles])      # los no visibles no aportan al rango
+    return MinMaxScaler().fit(a)
+
+
+def secuencias_loo(idx, sx, sp, ocultos_clim, ocultos=None, modo="t", rng=None):
+    """construir_secuencias_v4 con la climatología sin el propio día objetivo (si estaba en ella).
+    La climatología vigente (g['CLIM']) debe ser climatologia_sin(ocultos_clim)."""
+    m = OBS & ~ocultos_clim
+    S = pd.Series(QLOG[m]).groupby(DOY[m]).sum().reindex(_D, fill_value=0.0).values
+    n = pd.Series(QLOG[m]).groupby(DOY[m]).count().reindex(_D, fill_value=0).values
+    clim0 = g["CLIM"]; Xs, bs = [], []
+    try:
+        for i in idx:
+            d = DOY[i] - 1
+            if not m[i]:
+                g["CLIM"] = clim0
+            elif n[d] >= 2:                           # cambio exacto: la media del día del año d
+                delta = (S[d] - QLOG[i]) / (n[d] - 1) - S[d] / n[d]   # entra con peso 1/31 en
+                g["CLIM"] = clim0 + _CIRC[d][DOY - 1] * delta / 31    # los días a ≤15 días de d
+            else:                                     # único dato de ese día del año: recálculo
+                oc = ocultos_clim.copy(); oc[i] = True
+                g["CLIM"] = climatologia_sin(oc)
+            X_, b_ = g["construir_secuencias_v4"](np.array([i]), sx, sp, ocultos=ocultos, modo=modo, rng=rng)
+            Xs.append(X_); bs.append(b_)
+    finally:
+        g["CLIM"] = clim0
+    return np.concatenate(Xs), np.concatenate(bs)
+
+
 # ── 4. Validación cruzada ───────────────────────────────────────────────────
 pred = {}            # método -> (N,) predicción log1p en los días de PRUEBA
 dist = np.full(N, np.nan)
@@ -209,14 +256,23 @@ for k in range(K):
 
     # 4b. Líneas base y red DL v4.2
     g["CLIM"] = climatologia_sin(ocultos)
-    sx = MinMaxScaler().fit(g["ARR"]); sp = MinMaxScaler().fit(g["PEXT"])
+    sx = escalador_x_visible(visibles); sp = MinMaxScaler().fit(g["PEXT"])     # CORRECCIÓN A
     pred.setdefault("Interpolación lineal", np.full(N, np.nan))[i_pr] = g["interpolacion_ventana"](i_pr, ocultos)
     X_pr, b_pr = g["construir_secuencias_v4"](i_pr, sx, sp, ocultos=ocultos)
     X_es, b_es = g["construir_secuencias_v4"](i_es, sx, sp, ocultos=ocultos)
     pred.setdefault("Relleno amortiguado (sin red)", np.full(N, np.nan))[i_pr] = b_pr
+    if k == 0:   # control: el leave-one-out rápido = recálculo completo de la climatología
+        _err = 0.0
+        for _i in np.random.default_rng(3).choice(i_tr, 30, replace=False):
+            _oc = ocultos.copy(); _oc[_i] = True; _c0 = g["CLIM"]; g["CLIM"] = climatologia_sin(_oc)
+            _b_ref = g["construir_secuencias_v4"](np.array([_i]), sx, sp, ocultos=ocultos)[1][0]
+            g["CLIM"] = _c0
+            _err = max(_err, abs(secuencias_loo(np.array([_i]), sx, sp, ocultos, ocultos=ocultos)[1][0] - _b_ref))
+        print(f"Control leave-one-out (debe ser ~0): {_err:.2e}", flush=True)
+        assert _err < 1e-8, "El leave-one-out rápido no coincide con el recálculo"
     r2 = np.random.default_rng(42); Xs, bs, ys = [], [], []
     for modo in g["MODOS_ENTRENAMIENTO"]:
-        X_, b_ = g["construir_secuencias_v4"](i_tr, sx, sp, ocultos=ocultos, modo=modo, rng=r2)
+        X_, b_ = secuencias_loo(i_tr, sx, sp, ocultos, ocultos=ocultos, modo=modo, rng=r2)   # CORRECCIÓN B
         Xs.append(X_); bs.append(b_); ys.append(QLOG[i_tr])
     X_tr, b_tr, yl = np.concatenate(Xs), np.concatenate(bs), np.concatenate(ys)
     sr = MinMaxScaler().fit((yl - b_tr).reshape(-1, 1))
