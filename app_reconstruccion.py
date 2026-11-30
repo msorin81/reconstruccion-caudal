@@ -248,7 +248,7 @@ with st.sidebar:
         width=48,
     )
     st.markdown("### Reconstrucción de Caudal")
-    st.caption("Red v4.2 + árboles, sin fuga | Proyecto de Maestría")
+    st.caption("Red v4.2 + árboles | Proyecto de Maestría")
     st.divider()
 
     st.markdown("**1. Cargar datos**")
@@ -294,9 +294,20 @@ with st.sidebar:
     )
 
     if modelo_opcion == "Entrenar nuevo modelo":
-        arquitectura_nueva = st.selectbox("Arquitectura de la red", ["CNN_BiLSTM_v2", "BiLSTM_v2", "LSTM_v2"], index=0)
-        epochs = st.slider("Épocas máximas", 30, 300, 150, 10)
-        batch_size = st.selectbox("Batch size", [16, 32, 64, 128], index=1)
+        arquitectura_nueva = st.selectbox(
+            "Arquitectura de la red", ["CNN_BiLSTM_v2", "BiLSTM_v2", "LSTM_v2"], index=0,
+            help=("La red elegida siempre se combina 50/50 con el modelo de árboles (XGBoost). "
+                  "CNN-BiLSTM (recomendada): una convolución detecta patrones cortos (crecientes, "
+                  "recesiones) antes de la BiLSTM; fue la elegida en Santander y Totoró. "
+                  "BiLSTM: lee la ventana hacia adelante y hacia atrás; fue la elegida en Buga. "
+                  "LSTM: solo hacia adelante; es la más rápida pero la de menor NSE en las tres estaciones. "
+                  "En el protocolo de evaluación las tres difieren en 0,02 NSE o menos en vacíos cortos."),
+        )
+        epochs = st.slider("Épocas máximas", 20, 150, 60, 10,
+                           help="El entrenamiento se detiene antes si la validación deja de mejorar. "
+                                "En la nube, más épocas tardan más y Streamlit puede limitar la CPU.")
+        batch_size = st.selectbox("Batch size", [16, 32, 64, 128], index=2,
+                                  help="Lotes más grandes entrenan más rápido en la nube.")
 
     st.divider()
     st.caption(
@@ -306,10 +317,24 @@ with st.sidebar:
 
 # ── Header principal ─────────────────────────────────────────────────────────
 
+def _logo_base64():
+    ruta_logo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "logo_javeriana_cali.png")
+    if not os.path.exists(ruta_logo):
+        return ""
+    import base64
+    with open(ruta_logo, "rb") as f:
+        return base64.b64encode(f.read()).decode()
+
+
+_logo = _logo_base64()
+_img_logo = (f'<img src="data:image/png;base64,{_logo}" alt="Pontificia Universidad Javeriana Cali" '
+             'style="height:76px;width:76px;border-radius:6px;flex-shrink:0;">') if _logo else ""
 st.markdown(
-    '<div class="main-header">'
-    "<h1>Reconstrucción de Series de Caudal Diario</h1>"
-    "<p>Red recurrente v4.2 + árboles, sin fuga de datos &mdash; Proyecto Aplicado de Maestría</p>"
+    '<div class="main-header" style="display:flex;align-items:center;gap:1.1rem;">'
+    f"{_img_logo}"
+    "<div><h1>Reconstrucción de Series de Caudal Diario</h1>"
+    "<p>Red recurrente v4.2 + árboles &mdash; Proyecto Aplicado de Maestría &middot; "
+    "Pontificia Universidad Javeriana Cali</p></div>"
     "</div>",
     unsafe_allow_html=True,
 )
@@ -792,10 +817,28 @@ with tab_reconstruccion:
                 f"al alterar el caudal del día evaluado (debe ser 0)."
             )
             st.caption(
-                f"NSE validado sin fuga en días aislados: **{info_est['nse']}** (toda la serie) · "
-                f"con condición: **{info_est['nse_mejor']}**. Si sus datos no son de {estacion}, "
-                "entrene un modelo nuevo."
+                f"NSE de la tesis en {estacion} (días aislados): **{info_est['nse']}** con toda la serie · "
+                f"con condición: **{info_est['nse_mejor']}**. Ese valor solo aplica a datos de {estacion}; "
+                "el NSE con sus datos está en la validación de abajo."
             )
+
+            # Aviso de rango: datos fuera del rango con que se entrenó la red
+            rango = pd.DataFrame(M.fuera_de_rango(serie, esc))
+            fuera = rango[rango["% de días fuera del rango"] > 1.0] if len(rango) else rango
+            if len(fuera):
+                st.warning(
+                    f"**Sus datos se salen del rango con que se entrenó la red de {estacion}** en: "
+                    + ", ".join(f"{r['Variable']} ({r['% de días fuera del rango']:.0f} % de los días)"
+                                for _, r in fuera.iterrows())
+                    + ". La red extrapola fuera de ese rango y puede equivocarse. Si sus datos no son de "
+                    f"{estacion}, use **Entrenar nuevo modelo**.",
+                    icon=":material/warning:",
+                )
+            with st.expander("Rango de los datos frente al entrenamiento de la red"):
+                st.dataframe(rango.style.format({"% de días fuera del rango": "{:.1f}"}), hide_index=True,
+                             use_container_width=True)
+                st.caption("Se considera fuera de rango un valor más de 5 % por debajo del mínimo o por "
+                           "encima del máximo del entrenamiento (en escala normalizada).")
 
             clave = ("arboles", estacion) + clave_datos
             if st.session_state.get("clave_arboles") != clave:
@@ -806,7 +849,41 @@ with tab_reconstruccion:
                 df_final = M.reconstruir(serie, model, esc, info_est["hp_xgb"], info_est["metodo"],
                                          umbral_gap, p_ml=st.session_state["p_arboles"])
 
+            # Validación del modelo preentrenado con los datos cargados
+            st.markdown("##### Validación con sus datos (días observados ocultos)")
+            clave_val = ("validacion", estacion) + clave_datos
+            if st.session_state.get("clave_val_pre") != clave_val:
+                if st.button("Validar el modelo con mis datos", icon=":material/fact_check:",
+                             help="Oculta ~10 % de sus días observados, los reconstruye y compara con lo medido. "
+                                  "Tarda alrededor de un minuto (se reajustan los árboles)."):
+                    with st.spinner("Validando con sus datos..."):
+                        st.session_state["metricas_pre"] = M.validar_en_datos(serie, model, esc, info_est["hp_xgb"],
+                                                                              info_est["metodo"])
+                        st.session_state["clave_val_pre"] = clave_val
+                else:
+                    st.caption("Recomendado si sus datos no son de la estación seleccionada: muestra qué tan bien "
+                               "reconstruye el modelo en su serie.")
+            if st.session_state.get("clave_val_pre") == clave_val:
+                filas_pre = st.session_state["metricas_pre"]
+                if filas_pre:
+                    st.dataframe(tabla_metricas(filas_pre), use_container_width=True)
+                    nse_ens = filas_pre[0]["NSE"]
+                    st.caption("Días ocultos en bloques de 1 a 3 días (~10 % de los observados), ocultos en todas "
+                               "las entradas. La red no se reentrena; los árboles sí, sin esos días.")
+                    if np.isfinite(nse_ens) and nse_ens < 0.5:
+                        st.warning(f"El NSE del ensamble con sus datos es {nse_ens:.2f}. Considere **Entrenar "
+                                   "nuevo modelo** con su estación.", icon=":material/warning:")
+                else:
+                    st.info("No hay suficientes días observados para validar.")
+
         elif modelo_opcion == "Entrenar nuevo modelo":
+            st.info(
+                "Entrenar una red en la nube gratuita de Streamlit tarda varios minutos y puede activar el "
+                "aviso *Your app has been throttled* (CPU limitada temporalmente). Es un límite de la "
+                "plataforma, no un error: el entrenamiento sigue, solo más lento. Para Buga, Santander o "
+                "Totoró use el **Modelo preentrenado**, que no entrena nada.",
+                icon=":material/info:",
+            )
             if st.button("Entrenar modelo", type="primary", use_container_width=True,
                          icon=":material/rocket_launch:"):
                 progress_bar = st.progress(0, text="Construyendo secuencias de entrenamiento...")
@@ -1087,6 +1164,6 @@ with tab_datos:
 
 st.divider()
 st.caption(
-    "**Red v4.2 + árboles (sin fuga)** | Reconstrucción de series de caudal diario | "
+    "**Red v4.2 + árboles** | Reconstrucción de series de caudal diario | "
     "Proyecto Aplicado de Maestría — 2026"
 )

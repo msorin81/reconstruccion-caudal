@@ -112,7 +112,7 @@ La aplicación permite cargar un archivo con variables climáticas diarias y obt
 
 **[Abrir aplicación](https://reconstruccion-caudal-adbxyjguvpmeuknxtwh8q9.streamlit.app/)**
 
-El código fuente es [`app_reconstruccion.py`](app_reconstruccion.py) y los modelos que usa están en [`modelos/`](modelos/).
+El código fuente es [`app_reconstruccion.py`](app_reconstruccion.py) y los modelos que usa están en [`modelos/`](modelos/). El funcionamiento detallado (modos, controles de calidad y limitaciones) está en [`docs/funcionamiento_aplicacion.md`](docs/funcionamiento_aplicacion.md).
 
 Con el **modelo preentrenado**, la aplicación reproduce la reconstrucción de la tesis y muestra el NSE validado sin fuga de cada estación (días aislados: Buga 0,49, Santander 0,66, Totoró 0,78; con condición declarada: 0,74, 0,74 y 0,79). Al **entrenar un modelo nuevo**, oculta alrededor del 10 % de los días observados y reporta el NSE, el KGE y el MAE de la red, de los árboles y del ensamble sobre esos días. En ambos casos verifica que la entrada de cada día no dependa de su propio caudal.
 

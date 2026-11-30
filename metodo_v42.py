@@ -327,6 +327,59 @@ def metricas(obs, sim):
                 MAE=float(np.mean(np.abs(obs - sim))), n=len(obs))
 
 
+def validar_en_datos(s, modelo, esc, hp_xgb, metodo="promedio", frac=0.10, semilla=2026):
+    """Valida un modelo YA ENTRENADO con los datos cargados: oculta ~10 % de los días observados
+    (bloques de 1–3 días) en todas las entradas, los predice y compara con lo medido.
+    Los árboles se reajustan sin esos días; la red no se reentrena. Devuelve una lista de filas."""
+    val = mascara_validacion(s, frac=frac, semilla=semilla)
+    i_val = s.idx_obs[val[s.idx_obs]]
+    if len(i_val) < 10:
+        return []
+    s.fijar_climatologia(ocultos=val)                    # el relleno no usa los días ocultos
+    try:
+        p_red, _ = predecir_red(s, modelo, esc, i_val, ocultos=val)
+    finally:
+        s.fijar_climatologia()
+    p_arb = prediccion_arboles(s, hp_xgb, ocultos=val)[i_val]
+    p_ens = combinar(p_red, p_arb, distancia_observado(s, i_val, ocultos=val), metodo)
+    obs = s.caudal[i_val]
+    filas = []
+    for nombre, p in [("Ensamble 50/50 (modelo final)", p_ens), ("Red preentrenada sola", p_red),
+                      ("Árboles (reentrenados con sus datos)", p_arb)]:
+        m = metricas(obs, a_m3s(p))
+        filas.append({"Método": nombre, "NSE": m["NSE"], "KGE": m["KGE"], "MAE (m³/s)": m["MAE"], "Días": m["n"]})
+    return filas
+
+
+NOMBRES_VARIABLES = {"Q_log_input": "Caudal", "prcptcion": "Precipitación", "tmp_mdia": "Temperatura media",
+                     "hmd_rel_mdia": "Humedad relativa media", "evp_clclada": "Evaporación",
+                     "rdcion_slar": "Radiación solar", "P_7d": "Lluvia acumulada 7 días",
+                     "P_30d": "Lluvia acumulada 30 días"}
+
+
+def fuera_de_rango(s, esc, tolerancia=0.05):
+    """Compara los datos cargados con el rango con que se entrenó la red (escaladores MinMax).
+    Devuelve una tabla con el % de días fuera de [−tolerancia, 1 + tolerancia] en escala normalizada."""
+    filas = []
+    columnas = [(c, s.arr[:, j], esc["sx_scale"][j], esc["sx_min"][j]) for j, c in enumerate(FEATURES)
+                if c in NOMBRES_VARIABLES]
+    columnas += [(c, s.pext[:, j], esc["sp_scale"][j], esc["sp_min"][j]) for j, c in enumerate(FEATURES_P)]
+    for c, v, sc, mn in columnas:
+        if c == "Q_log_input":
+            v = s.qlog[s.obs]                            # solo caudales observados
+        x = v * sc + mn
+        x = x[np.isfinite(x)]
+        if len(x) == 0:
+            continue
+        lo, hi = -mn / sc, (1 - mn) / sc                 # rango original en unidades de la variable
+        if c == "Q_log_input":
+            lo, hi = np.expm1(lo), np.expm1(hi)
+        filas.append({"Variable": NOMBRES_VARIABLES[c],
+                      "% de días fuera del rango": 100 * float(np.mean((x < -tolerancia) | (x > 1 + tolerancia))),
+                      "Rango del entrenamiento": f"{lo:,.2f} a {hi:,.2f}"})
+    return filas
+
+
 def a_m3s(p_log):
     return np.maximum(np.expm1(np.clip(p_log, 0, 20)), 0)
 
