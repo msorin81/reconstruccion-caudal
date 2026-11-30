@@ -12,11 +12,7 @@ Contiene los datos de entrada, los cuadernos de Python con todo el proceso (comp
 
 ![Series de caudal reconstruidas con el modelo final para las tres estaciones](docs/banner_series_reconstruidas.png)
 
-> **Versión v1.1-tesis (27 de noviembre de 2026).** Los resultados de deep learning de la versión v1.0 (NSE 0,93–0,99) tenían **fuga de datos**: la ventana de entrada incluía el caudal real del día que se debía reconstruir. Esta versión corrige la metodología (v3 → v4.2), compara todos los métodos con el mismo protocolo y publica las series reconstruidas con el modelo final. El flujo corregido, los resultados y la documentación están en [`dl_v4_2/`](dl_v4_2/). La versión v1.0 se conserva en la etiqueta `v1.0-tesis`.
->
-> **Versión v1.2-tesis.** La aplicación web usa ahora el modelo final sin fuga, y en Totoró se restauraron 502 días con caudal medido que la limpieza original de los cuadernos había descartado (los días reconstruidos pasan de 256 a 73; las métricas de validación no cambian).
->
-> **Versión v1.3-tesis (29 de noviembre de 2026).** Tras una segunda revisión externa, una auditoría de fuga ([`dl_v4_2/auditoria_fuga_validacion.py`](dl_v4_2/auditoria_fuga_validacion.py)) altera el caudal de todos los días ocultos y reconstruye todo lo que ve el modelo. Encontró que el escalador del canal de caudal tomaba su rango de toda la serie, incluidos los días ocultos; se corrigió (solo días visibles), el relleno de entrenamiento pasó a usar la climatología sin el propio día y el ensamble usa ahora una **regla única** (promedio 50/50) en las tres estaciones. La auditoría da 0,000000 y, al repetir las nueve validaciones, el NSE cambió menos de 0,01.
+> **Versión vigente: v1.3-tesis.** Los resultados de deep learning de la versión v1.0 (NSE 0,93–0,99) tenían **fuga de datos**: la ventana de entrada incluía el caudal real del día que se debía reconstruir. El flujo corregido, los resultados finales y la documentación están en [`dl_v4_2/`](dl_v4_2/); el material de la v1.0 se conserva, como referencia, en [`historico_v1_con_fuga/`](historico_v1_con_fuga/). Ver el [historial de versiones](#historial-de-versiones).
 
 ## Resultados principales
 
@@ -54,10 +50,12 @@ La descripción de cada columna está en el [diccionario de datos](datos/diccion
 ## Estructura
 
 ```
-├── dl_v4_2/                      ★ Flujo DL corregido (v4.2 + ensamble), resultados finales y documentación
-├── app_reconstruccion.py         Aplicación Streamlit (modelo final v4.2 + árboles, sin fuga)
+├── dl_v4_2/                      ★ Flujo final (red v4.2 + ensamble), resultados, auditoría y documentación
+│   ├── resultados_finales.ipynb         Notebook de presentación: tablas y figuras finales (solo lee resultados)
+│   └── README_DL_v4_2.md                Orden de ejecución de los scripts
+├── app_reconstruccion.py         Aplicación Streamlit (modelo final v4.2 + árboles)
 ├── metodo_v42.py                 Método final usado por la aplicación (mismo de dl_v4_2)
-├── modelos/                      Modelos finales v4.2 y sus escaladores (usados por la aplicación); modelos v2 de la v1.0
+├── modelos/                      Modelos finales v4.2 y sus escaladores (usados por la aplicación)
 ├── datos/
 │   ├── entrada/                  Variables climáticas (Cenicaña) y caudal observado (IDEAM)
 │   ├── reconstruidos/
@@ -65,44 +63,42 @@ La descripción de cada columna está en el [diccionario de datos](datos/diccion
 │   │   └── *_dataset_completo.csv       Variables climáticas + caudal reconstruido
 │   └── diccionario_datos.md
 ├── notebooks/
-│   ├── 01_ml_comparacion_*.ipynb        Comparación de modelos ML (RF, XGBoost, CatBoost, LightGBM)
-│   └── 02_dl_reconstruccion_*.ipynb     Modelos DL v2 (histórico: tienen fuga de datos; ver dl_v4_2)
-└── resultados/
-    ├── hiperparametros/
-    │   ├── mejores_hp_dl.json           Hiperparámetros DL (Hyperband)
-    │   └── mejores_hp_ml.json           Hiperparámetros ML (RandomizedSearchCV)
-    ├── ablacion/                        Estudio de ablación de variables
-    └── tablas/                          Tablas de métricas por estación
+│   └── 01_ml_comparacion_*.ipynb        Comparación de modelos de árboles (RF, XGBoost, CatBoost, LightGBM)
+├── resultados/
+│   ├── hiperparametros/                 Hiperparámetros de la red (Hyperband) y de los árboles (RandomizedSearchCV)
+│   └── ablacion/                        Ablación de variables de XGBoost
+├── docs/                         Funcionamiento de la aplicación, logo y figura del README
+└── historico_v1_con_fuga/        Material de la v1.0 (red v2 con fuga de datos): solo como referencia
 ```
 
 Los cuadernos se publican con sus salidas guardadas, de modo que las tablas y figuras se pueden consultar directamente en GitHub sin ejecutar nada.
 
 ## Modelos de aprendizaje profundo
 
-Las tres arquitecturas reciben una ventana de 23 días (15 previos, el día a estimar y 7 posteriores) con 10 variables: caudal pasado en escala logarítmica, precipitación, temperatura media, humedad relativa media, evaporación, radiación solar y cuatro variables cíclicas de estacionalidad.
+Cada día a reconstruir recibe una ventana de 23 días (15 previos, el día y 7 posteriores) con 15 canales: el caudal en escala logarítmica rellenado, precipitación, temperatura media, humedad relativa media, evaporación, radiación solar, cuatro variables cíclicas de estacionalidad, un canal de máscara (observado u oculto), la lluvia antecedente de 7 y 30 días y la distancia al caudal observado anterior y siguiente. El caudal del día que se reconstruye **nunca** entra en su ventana: los días sin caudal se rellenan con la climatología más la anomalía de los observados más cercanos, amortiguada con la distancia, y la red predice la corrección sobre ese relleno.
 
 | Modelo | Arquitectura | Parámetros |
 |---|---|---:|
-| LSTM_v2 | LSTM(64) → Dropout → LSTM(32) → Dropout → Dense(8) → Dense(1) | 31 889 |
-| BiLSTM_v2 | BiLSTM(64) → Dropout → BiLSTM(32) → Dropout → Dense(32) → Dense(1) | 81 729 |
-| CNN_BiLSTM_v2 | Conv1D(32, k=7) → Dropout → BiLSTM(64) → Dropout → BiLSTM(32) → Dropout → Dense(16) → Dense(1) | 94 209 |
+| LSTM | LSTM(64) → Dropout → LSTM(32) → Dropout → Dense(8) → Dense(1) | 33 169 |
+| BiLSTM (Buga) | BiLSTM(64) → Dropout → BiLSTM(32) → Dropout → Dense(32) → Dense(1) | 84 289 |
+| CNN-BiLSTM (Santander y Totoró) | Conv1D(32, k=7) → Dropout → BiLSTM(64) → Dropout → BiLSTM(32) → Dropout → Dense(16) → Dense(1) | 95 329 |
 
-Hiperparámetros elegidos con Hyperband ([`mejores_hp_dl.json`](resultados/hiperparametros/mejores_hp_dl.json)): dropout 0,1, Adam con tasa de aprendizaje 0,001, pérdida MSE.
-
-En la versión v4.2 (carpeta [`dl_v4_2/`](dl_v4_2/)) las mismas arquitecturas reciben 15 canales: el caudal del día a reconstruir nunca entra en su ventana, los días ocultos se rellenan con la climatología más la anomalía amortiguada de los extremos del vacío, y se agregan un canal de máscara, la lluvia antecedente (P_7d, P_30d) y la distancia al dato observado más cercano. La red predice la corrección sobre ese relleno. La arquitectura de cada estación se eligió con un criterio fijado de antemano: **BiLSTM** en Buga y **CNN-BiLSTM** en Santander y Totoró.
+Hiperparámetros de la búsqueda con Hyperband ([`mejores_hp_dl.json`](resultados/hiperparametros/mejores_hp_dl.json)): dropout 0,1, Adam con tasa de aprendizaje 0,001, pérdida MSE. La arquitectura de cada estación se eligió con un criterio fijado de antemano (puesto medio en NSE de E1, E2 y E3) en el protocolo de bloque cronológico; las tres difieren en 0,02 NSE o menos en vacíos cortos. Detalle en [`dl_v4_2/README_DL_v4_2.md`](dl_v4_2/README_DL_v4_2.md).
 
 ## Modelos de machine learning tradicional
 
-Los cuatro modelos usan 31 features de ingeniería por fila dentro de `IterativeImputer` de scikit-learn:
+Los cuatro modelos usan 31 variables por fila dentro de `IterativeImputer` de scikit-learn:
 
-- **Climáticas (4):** temperatura media, humedad relativa media, precipitación, evaporación
-- **Precipitación pasada (6):** P_lag1 a P_lag6
-- **Precipitación máxima (1):** P_max7d
+- **Climáticas (5):** temperatura media, humedad relativa media, evaporación, radiación solar, precipitación
+- **Estacionalidad (4):** seno y coseno del mes y del día del año
+- **Precipitación pasada (2):** P_lag1, P_lag2
+- **Precipitación acumulada (4):** P_3d, P_7d, P_30d y máximo de 7 días (P_max7d)
 - **Precipitación futura (3):** P_lead1 a P_lead3
-- **Caudal pasado (6):** Q_lag1 a Q_lag6
-- **Caudal futuro (5):** Q_lead1 a Q_lead5
-- **Interacciones (2):** P×Hmd, T×Rad
-- **Estacionalidad (4):** sin_day, cos_day, sin_month, cos_month
+- **Caudal pasado (6):** Q_lag1, Q_lag2, Q_lag3, Q_lag7, Q_lag15, Q_lag30
+- **Caudal futuro (5):** Q_lead1, Q_lead2, Q_lead3, Q_lead7, Q_lead15
+- **Interacción y evento (2):** P × Q_lag1 y día con lluvia mayor de 10 mm
+
+En el modelo final los rezagos y adelantos de caudal se calculan sobre la serie con sus vacíos (versión estricta), de modo que un día oculto nunca aporta su caudal a sus vecinos.
 
 Hiperparámetros optimizados con `RandomizedSearchCV(n_iter=15)` × `TimeSeriesSplit(3 folds)` ([`mejores_hp_ml.json`](resultados/hiperparametros/mejores_hp_ml.json)).
 
@@ -118,9 +114,7 @@ Con el **modelo preentrenado**, la aplicación reproduce la reconstrucción de l
 
 ## Video explicativo
 
-Presentación en video del proyecto de grado con la descripción de la metodología, los resultados y la demostración de la aplicación web:
-
-📹 [`docs/video_proyecto_grado.mp4`](docs/video_proyecto_grado.mp4)
+Video del proyecto de grado con la metodología corregida: **en preparación**. El video anterior, grabado antes de corregir la fuga de datos, está en [`historico_v1_con_fuga/docs/`](historico_v1_con_fuga/docs/).
 
 ## Cómo ejecutar
 
@@ -141,9 +135,11 @@ cd notebooks
 jupyter notebook
 ```
 
-Los cuadernos leen los datos desde `../datos/entrada/` y los modelos desde `../modelos/`, por lo que deben abrirse desde la carpeta `notebooks/`. Los cuadernos `02_dl_*` cargan el modelo guardado; para reentrenarlo, cambie `FORCE_RETRAIN = True`.
+Los cuadernos de árboles leen los datos desde `../datos/entrada/`, por lo que deben abrirse desde la carpeta `notebooks/`.
 
-**Flujo corregido (v4.2 + ensamble):** ver [`dl_v4_2/README_DL_v4_2.md`](dl_v4_2/README_DL_v4_2.md) para el orden de ejecución (notebook v4.2 → validación cruzada → reconstrucción final → consolidación).
+**Resultados finales sin ejecutar nada pesado:** abra [`dl_v4_2/resultados_finales.ipynb`](dl_v4_2/resultados_finales.ipynb); solo lee los resultados y corre en segundos.
+
+**Flujo final completo (v4.2 + ensamble):** ver [`dl_v4_2/README_DL_v4_2.md`](dl_v4_2/README_DL_v4_2.md) para el orden de ejecución (notebook v4.2 → validación cruzada → reconstrucción final → consolidación → auditoría de fuga).
 
 ## Citar
 
@@ -151,10 +147,10 @@ Si usa estos datos o código, por favor cite:
 
 ```bibtex
 @mastersthesis{montano2026reconstruccion,
-  author  = {Montaño Bolaños, Oscar Mauricio},
+  author  = {Montaño Bolaños, Oscar Mauricio and Andrade, Juan José},
   title   = {Reconstrucción de series de caudal diario mediante aprendizaje
              profundo en estaciones del suroccidente colombiano},
-  school  = {Universidad Autónoma de Occidente},
+  school  = {Pontificia Universidad Javeriana Cali},
   year    = {2026},
   address = {Cali, Colombia},
   note    = {Repositorio: \url{https://github.com/msorin81/reconstruccion-caudal}}
@@ -165,6 +161,16 @@ Si usa estos datos o código, por favor cite:
 
 - **Caudal diario:** Instituto de Hidrología, Meteorología y Estudios Ambientales (IDEAM).
 - **Variables climáticas:** Centro de Investigación de la Caña de Azúcar de Colombia (Cenicaña), red de estaciones meteorológicas automáticas.
+
+## Historial de versiones
+
+> **Versión v1.1-tesis (27 de noviembre de 2026).** Los resultados de deep learning de la versión v1.0 (NSE 0,93–0,99) tenían **fuga de datos**: la ventana de entrada incluía el caudal real del día que se debía reconstruir. Esta versión corrige la metodología (v3 → v4.2), compara todos los métodos con el mismo protocolo y publica las series reconstruidas con el modelo final. El flujo corregido, los resultados y la documentación están en [`dl_v4_2/`](dl_v4_2/). La versión v1.0 se conserva en la etiqueta `v1.0-tesis`.
+>
+> **Versión v1.2-tesis.** La aplicación web usa ahora el modelo final sin fuga, y en Totoró se restauraron 502 días con caudal medido que la limpieza original de los cuadernos había descartado (los días reconstruidos pasan de 256 a 73; las métricas de validación no cambian).
+>
+> **Versión v1.3-tesis (29 de noviembre de 2026).** Tras una segunda revisión externa, una auditoría de fuga ([`dl_v4_2/auditoria_fuga_validacion.py`](dl_v4_2/auditoria_fuga_validacion.py)) altera el caudal de todos los días ocultos y reconstruye todo lo que ve el modelo. Encontró que el escalador del canal de caudal tomaba su rango de toda la serie, incluidos los días ocultos; se corrigió (solo días visibles), el relleno de entrenamiento pasó a usar la climatología sin el propio día y el ensamble usa ahora una **regla única** (promedio 50/50) en las tres estaciones. La auditoría da 0,000000 y, al repetir las nueve validaciones, el NSE cambió menos de 0,01.
+>
+> **Versión v1.0-tesis.** Primera publicación. Sus resultados de deep learning (NSE 0,93–0,99) tenían fuga de datos; el material está en [`historico_v1_con_fuga/`](historico_v1_con_fuga/).
 
 ## Licencia
 

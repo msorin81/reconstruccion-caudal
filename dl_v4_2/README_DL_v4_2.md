@@ -20,7 +20,9 @@ En las tres estaciones el modelo final es un **ensamble híbrido**: la red v4.2 
 
 ```
 ├── reconstruccion_final.py          ← paso 3: reconstrucción final de una estación
-├── consolidar_resultados.py         ← paso 4: tablas consolidadas (oficial y mejores NSE válidos)
+├── resultados_finales.ipynb         ← notebook de presentación: tablas y figuras finales (solo lee resultados)
+├── generar_notebook_resultados.py   ← regenera y ejecuta resultados_finales.ipynb
+├── consolidar_resultados.py         ← paso 4: tablas consolidadas (oficial y NSE con condición)
 ├── restaurar_observados.py          ← restaura caudales medidos descartados por la limpieza (lo llama el paso 3)
 ├── auditoria_fuga_validacion.py     ← prueba de perturbación completa de la validación cruzada (debe dar 0,000000)
 ├── exportar_escaladores.py          ← modelos y escaladores para la aplicación
@@ -39,6 +41,7 @@ En las tres estaciones el modelo final es un **ensamble híbrido**: la red v4.2 
 └── documentacion/
     ├── Explicaciones_metodologia_y_resultados.md   ← empezar por aquí
     ├── Guia_estudio_sustentacion.pdf / .docx / .md
+    ├── Informe_resultados_finales_reconstruccion_caudal.docx
     └── Fuga_datos_DL_correccion_v3_historico.docx  ← documento histórico de la corrección v3
 ```
 
@@ -62,12 +65,12 @@ Requisitos: Python 3.12, TensorFlow 2.21, scikit-learn 1.5, xgboost, pandas, ope
    python reconstruccion_final.py Santander
    python reconstruccion_final.py Totoro
    ```
-   El script elige el método con la validación del paso 2 (busca los archivos en la carpeta de la estación o en `resultados/`).
+   Usa la regla única (ensamble promedio 50/50); la tabla de la validación del paso 2 se exporta solo como referencia (busca los archivos en la carpeta de la estación o en `resultados/`).
 4. **Consolidación de resultados**, desde la carpeta raíz del paquete:
    ```
    python consolidar_resultados.py
    ```
-   Actualiza `resultados/tabla_resultados_finales.xlsx` con las hojas `Resultados_modelo_final` (resultado oficial), `Mejores_NSE_validos` (mejor NSE válido por estación, tipo de vacío, protocolo y condición, con su script de origen) y `Todos_los_resultados`. Excluye los resultados con fuga (DL v2 y árboles con rezagos calculados antes de ocultar).
+   Actualiza `resultados/tabla_resultados_finales.xlsx` con las hojas `Resultados_modelo_final` (resultado oficial), `Mejores_NSE_validos` (máximo por condición entre todos los métodos; solo referencia, no es el desempeño del modelo final) y `Todos_los_resultados`. Excluye los resultados con fuga (DL v2 y árboles con rezagos calculados antes de ocultar).
 
 ## Qué hace cada versión
 

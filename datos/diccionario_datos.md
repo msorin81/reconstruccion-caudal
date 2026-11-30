@@ -4,11 +4,11 @@
 
 Archivos Excel originales con variables climáticas diarias y caudal observado por estación.
 
-| Estación | Archivo | Período | Filas |
-|----------|---------|---------|------:|
-| Buga | `Buga_variables_Cenicana_IDEAM.xlsx` | 2007-01-01 a 2022-12-31 | 5 833 |
-| Santander de Quilichao | `Santander_Quilichao_variables_Cenicana_IDEAM.xlsx` | 2011-01-02 a 2022-12-31 | 4 364 |
-| Totoró | `Totoro_variables.xlsx` | 2013-05-01 a 2023-01-10 | 3 510 |
+| Estación | Archivo | Período | Filas | Caudal observado hasta |
+|----------|---------|---------|------:|---|
+| Buga | `Buga_variables_Cenicana_IDEAM.xlsx` | 2010-01-01 a 2025-12-31 | 5 841 | 2018-10-31 |
+| Santander de Quilichao | `Santander_Quilichao_variables_Cenicana_IDEAM.xlsx` | 2010-01-01 a 2021-12-31 | 4 365 | 2021-07-31 |
+| Totoró | `Totoro_variables.xlsx` | 2005-01-01 a 2015-12-31 | 4 014 | 2015-12-31 |
 
 | Columna | Descripción |
 |---|---|
@@ -90,21 +90,23 @@ Cifras de la versión v1.3 (iguales a la v1.2 en número de días). En Totoró, 
 
 | Archivo | Contenido |
 |---------|-----------|
-| `mejores_hp_dl.json` | Hiperparámetros óptimos de los modelos Deep Learning (LSTM, BiLSTM, CNN-BiLSTM) |
+| `mejores_hp_dl.json` | Hiperparámetros de las redes (LSTM, BiLSTM, CNN-BiLSTM) elegidos con Hyperband; los usa la red v4.2 |
 | `mejores_hp_ml.json` | Hiperparámetros óptimos de los modelos ML tradicional (MissForest/RF, XGBoost, CatBoost, LightGBM) |
 
 ## Modelos entrenados (`modelos/`)
 
 | Archivo | Modelo | Estación |
 |---------|--------|----------|
-| `Buga_CNN_BiLSTM_v2.keras` | CNN-BiLSTM | Buga |
-| `Santander_CNN_BiLSTM_v2.keras` | CNN-BiLSTM | Santander de Quilichao |
-| `Totoro_CNN_BiLSTM_v2.keras` | CNN-BiLSTM | Totoró |
+| `modelo_final_BiLSTM_v2_Buga.keras` + `escaladores_Buga.json` | Red BiLSTM v4.2 del modelo final | Buga |
+| `modelo_final_CNN_BiLSTM_v2_Santander.keras` + `escaladores_Santander.json` | Red CNN-BiLSTM v4.2 del modelo final | Santander de Quilichao |
+| `modelo_final_CNN_BiLSTM_v2_Totoro.keras` + `escaladores_Totoro.json` | Red CNN-BiLSTM v4.2 del modelo final | Totoró |
+
+El sufijo `_v2` es el nombre de la arquitectura (sus hiperparámetros vienen de la búsqueda de la v2); los pesos son los del entrenamiento final v4.2, sin fuga. Los escaladores JSON son los rangos de normalización con que se entrenó cada red. Los modelos de la v1.0 están en `historico_v1_con_fuga/modelos/`.
 
 ## Resultados de ablación (`resultados/ablacion/`)
 
-Métricas de cada modelo DL bajo diferentes divisiones temporales y niveles de datos faltantes (10%, 15%, 20%), con 20 máscaras aleatorias por nivel.
+Ablación de variables de XGBoost (`ablation_xgboost.csv` y su gráfico): cambio del NSE al quitar cada variable. La ablación de la red v2 está en `historico_v1_con_fuga/` porque tenía fuga de datos.
 
-## Tablas de resultados (`resultados/tablas/`)
+## Resultados del modelo final
 
-Tablas Excel con métricas detalladas por estación: comparación integrada ML vs DL, resumen anual-mensual, y análisis de gaps faltantes.
+Las tablas vigentes (validación cruzada, resultado oficial, NSE con condición, sensibilidad, auditoría de fuga) están en `dl_v4_2/resultados/`. Las tablas de la v1.0 (`comparacion_integrada_*`, `tabla_anual_mensual_*`, `tabla_gaps_faltantes_*`) están en `historico_v1_con_fuga/resultados/tablas/`.
