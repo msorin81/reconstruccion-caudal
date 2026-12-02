@@ -114,7 +114,7 @@ Con el **modelo preentrenado**, la aplicación reproduce la reconstrucción de l
 
 ## Video explicativo
 
-Video del proyecto de grado con la metodología corregida: **en preparación**. El video anterior, grabado antes de corregir la fuga de datos, está en [`historico_v1_con_fuga/docs/`](historico_v1_con_fuga/docs/).
+Video del proyecto de grado con la metodología corregida y el modelo final (ensamble de la red recurrente y el método de árboles): [`docs/video_proyecto_grado.mp4`](docs/video_proyecto_grado.mp4). El video anterior, grabado antes de corregir la fuga de datos, está en [`historico_v1_con_fuga/docs/`](historico_v1_con_fuga/docs/).
 
 ## Cómo ejecutar
 
