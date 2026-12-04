@@ -12,7 +12,7 @@ Contiene los datos de entrada, los cuadernos de Python con todo el proceso (comp
 
 ![Series de caudal reconstruidas con el modelo final para las tres estaciones](docs/banner_series_reconstruidas.png)
 
-> **Versión vigente: v1.3-tesis.** Los resultados de deep learning de la versión v1.0 (NSE 0,93–0,99) tenían **fuga de datos**: la ventana de entrada incluía el caudal real del día que se debía reconstruir. El flujo corregido, los resultados finales y la documentación están en [`dl_v4_2/`](dl_v4_2/); el material de la v1.0 se conserva, como referencia, en [`historico_v1_con_fuga/`](historico_v1_con_fuga/). Ver el [historial de versiones](#historial-de-versiones).
+> **Versión vigente: v1.4-tesis.** Los resultados de deep learning de la versión v1.0 (NSE 0,93–0,99) tenían **fuga de datos**: la ventana de entrada incluía el caudal real del día que se debía reconstruir. El flujo corregido, los resultados finales y la documentación están en [`dl_v4_2/`](dl_v4_2/); el material de la v1.0 se conserva, como referencia, en [`historico_v1_con_fuga/`](historico_v1_con_fuga/). Ver el [historial de versiones](#historial-de-versiones).
 
 ## Resultados principales
 
@@ -169,6 +169,8 @@ Si usa estos datos o código, por favor cite:
 > **Versión v1.2-tesis.** La aplicación web usa ahora el modelo final sin fuga, y en Totoró se restauraron 502 días con caudal medido que la limpieza original de los cuadernos había descartado (los días reconstruidos pasan de 256 a 73; las métricas de validación no cambian).
 >
 > **Versión v1.3-tesis (29 de noviembre de 2026).** Tras una segunda revisión externa, una auditoría de fuga ([`dl_v4_2/auditoria_fuga_validacion.py`](dl_v4_2/auditoria_fuga_validacion.py)) altera el caudal de todos los días ocultos y reconstruye todo lo que ve el modelo. Encontró que el escalador del canal de caudal tomaba su rango de toda la serie, incluidos los días ocultos; se corrigió (solo días visibles), el relleno de entrenamiento pasó a usar la climatología sin el propio día y el ensamble usa ahora una **regla única** (promedio 50/50) en las tres estaciones. La auditoría da 0,000000 y, al repetir las nueve validaciones, el NSE cambió menos de 0,01.
+
+> **Versión v1.4-tesis (3 de diciembre de 2026).** Versión para la sustentación. El material de la v1.0 pasa a [`historico_v1_con_fuga/`](historico_v1_con_fuga/) y la documentación queda al día; se publica el video del proyecto con la metodología corregida ([`docs/video_proyecto_grado.mp4`](docs/video_proyecto_grado.mp4)). En la aplicación, el modo «Entrenar nuevo modelo» separa dos grupos de días ocultos (cerca del 10 % cada uno): uno decide cuándo detener el entrenamiento y el otro solo mide el desempeño, como en la validación cruzada de la tesis. Los resultados de la tesis no cambian.
 >
 > **Versión v1.0-tesis.** Primera publicación. Sus resultados de deep learning (NSE 0,93–0,99) tenían fuga de datos; el material está en [`historico_v1_con_fuga/`](historico_v1_con_fuga/).
 
