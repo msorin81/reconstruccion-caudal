@@ -12,6 +12,8 @@ Ejecutar localmente:
 import io
 import json
 import os
+import threading
+import traceback
 
 import numpy as np
 import pandas as pd
@@ -661,6 +663,50 @@ if faltantes_clima:
     )
     st.stop()
 
+# ── Entrenamiento en segundo plano ───────────────────────────────────────────
+# El entrenamiento corre en un hilo aparte para que una reconexión del navegador (frecuente en
+# la nube gratuita durante cálculos largos) no lo interrumpa: la página solo consulta su avance.
+def entrenar_en_segundo_plano(estado, serie_e, arquitectura, epochs_e, batch_e, hp_xgb):
+    """Entrena la red, valida en los días de prueba y ajusta los árboles. No usa funciones de
+    Streamlit (corre fuera del hilo de la página); escribe el avance y el resultado en `estado`."""
+    try:
+        class _Avance(tf.keras.callbacks.Callback):
+            def on_epoch_end(self, epoch, logs=None):
+                logs = logs or {}
+                estado.update(pct=min((epoch + 1) / epochs_e, 1.0),
+                              texto=f"Época {epoch + 1}/{epochs_e} | loss: {logs.get('loss', 0):.5f} | "
+                                    f"parada temprana: {logs.get('val_loss', 0):.5f}")
+
+        estado.update(pct=0.0, texto="Construyendo secuencias de entrenamiento...")
+        model, esc, mascaras, historia = M.entrenar_red(serie_e, arquitectura, epochs=epochs_e,
+                                                        batch_size=batch_e, callbacks=[_Avance()])
+        # Métricas SOLO en los días de prueba: separados de los de parada temprana y ocultos
+        # (junto con estos) en todas las entradas de la red y de los árboles.
+        estado.update(pct=1.0, texto="Red entrenada. Validando con los días de prueba...")
+        ocultos = mascaras["ocultos"]
+        p_arb_val = M.prediccion_arboles(serie_e, hp_xgb, ocultos=ocultos)
+        i_val = serie_e.idx_obs[mascaras["prueba"][serie_e.idx_obs]]
+        p_red_val, _ = M.predecir_red(serie_e, model, esc, i_val, ocultos=ocultos)
+        dist_val = M.distancia_observado(serie_e, i_val, ocultos=ocultos)
+        p_ens_val = M.combinar(p_red_val, p_arb_val[i_val], dist_val, "promedio")
+        obs_val = serie_e.caudal[i_val]
+        filas = []
+        for nombre, p in [("Ensamble 50/50 (modelo final)", p_ens_val), ("Red v4.2 sola", p_red_val),
+                          ("Árboles sin fuga", p_arb_val[i_val])]:
+            m = M.metricas(obs_val, M.a_m3s(p))
+            filas.append({"Método": nombre, "NSE": m["NSE"], "KGE": m["KGE"],
+                          "MAE (m³/s)": m["MAE"], "Días": m["n"]})
+        estado.update(texto="Ajustando los árboles con todos los días para la reconstrucción...")
+        p_arb = M.prediccion_arboles(serie_e, hp_xgb)          # reconstrucción: todos los observados
+        estado["resultado"] = dict(modelo_nuevo=model, esc_nuevo=esc, p_arboles_nuevo=p_arb,
+                                   metricas_nuevo=filas, historia_nuevo=historia)
+        estado["texto"] = "Entrenamiento completado"
+    except Exception:
+        estado["error"] = traceback.format_exc()
+    finally:
+        estado["terminado"] = True
+
+
 # ── Preprocesamiento ─────────────────────────────────────────────────────────
 
 with st.spinner("Preprocesando datos..."):
@@ -886,46 +932,39 @@ with tab_reconstruccion:
                 "Totoró use el **Modelo preentrenado**, que no entrena nada.",
                 icon=":material/info:",
             )
+            tarea = st.session_state.get("tarea_entrenamiento")
+            en_curso = tarea is not None and not tarea["estado"].get("terminado")
             if st.button("Entrenar modelo", type="primary", use_container_width=True,
-                         icon=":material/rocket_launch:"):
-                progress_bar = st.progress(0, text="Construyendo secuencias de entrenamiento...")
+                         icon=":material/rocket_launch:", disabled=en_curso):
+                estado = {"pct": 0.0, "texto": "Iniciando...", "terminado": False}
+                hilo = threading.Thread(target=entrenar_en_segundo_plano, daemon=True,
+                                        args=(estado, M.Serie(df_full), arquitectura_nueva, epochs,
+                                              batch_size, _HP_XGB_CAUCA))
+                hilo.start()
+                tarea = {"estado": estado, "clave": clave_datos}
+                st.session_state["tarea_entrenamiento"] = tarea
+                en_curso = True
 
-                class ProgressCallback(tf.keras.callbacks.Callback):
-                    def on_epoch_end(self, epoch, logs=None):
-                        pct = min((epoch + 1) / epochs, 1.0)
-                        progress_bar.progress(
-                            pct,
-                            text=f"Época {epoch + 1}/{epochs} | loss: {logs.get('loss', 0):.5f} | "
-                                 f"val_loss: {logs.get('val_loss', 0):.5f}",
-                        )
+            if en_curso and tarea["clave"] == clave_datos:
+                @st.fragment(run_every=2)
+                def _mostrar_avance():
+                    e = st.session_state["tarea_entrenamiento"]["estado"]
+                    st.progress(float(e.get("pct", 0.0)), text=e.get("texto", ""))
+                    st.caption("El entrenamiento sigue en el servidor aunque la página se reconecte; "
+                               "no cierre la pestaña.")
+                    if e.get("terminado"):
+                        st.rerun()
+                _mostrar_avance()
+                st.stop()
 
-                model, esc, mascaras, historia = M.entrenar_red(
-                    serie, arquitectura_nueva, epochs=epochs, batch_size=batch_size,
-                    callbacks=[ProgressCallback()])
-                progress_bar.progress(1.0, text="Red entrenada. Calculando el componente de árboles...")
-
-                # Métricas SOLO en los días de prueba: separados de los de parada temprana y ocultos
-                # (junto con estos) en todas las entradas de la red y de los árboles.
-                hp_xgb = _HP_XGB_CAUCA
-                ocultos = mascaras["ocultos"]
-                p_arb_val = M.prediccion_arboles(serie, hp_xgb, ocultos=ocultos)
-                i_val = serie.idx_obs[mascaras["prueba"][serie.idx_obs]]
-                p_red_val, _ = M.predecir_red(serie, model, esc, i_val, ocultos=ocultos)
-                dist_val = M.distancia_observado(serie, i_val, ocultos=ocultos)
-                p_ens_val = M.combinar(p_red_val, p_arb_val[i_val], dist_val, "promedio")
-                obs_val = serie.caudal[i_val]
-                progress_bar.progress(1.0, text="Ajustando los árboles con todos los días para la reconstrucción...")
-                p_arb = M.prediccion_arboles(serie, hp_xgb)          # reconstrucción: todos los observados
-                filas = []
-                for nombre, p in [("Ensamble 50/50 (modelo final)", p_ens_val), ("Red v4.2 sola", p_red_val),
-                                  ("Árboles sin fuga", p_arb_val[i_val])]:
-                    m = M.metricas(obs_val, M.a_m3s(p))
-                    filas.append({"Método": nombre, "NSE": m["NSE"], "KGE": m["KGE"],
-                                  "MAE (m³/s)": m["MAE"], "Días": m["n"]})
-                progress_bar.progress(1.0, text="Entrenamiento completado")
-                st.session_state.update(modelo_nuevo=model, esc_nuevo=esc, p_arboles_nuevo=p_arb,
-                                        metricas_nuevo=filas, historia_nuevo=historia,
-                                        clave_nuevo=clave_datos)
+            # Al terminar, se copian los resultados del hilo a la sesión (una sola vez)
+            if tarea is not None and tarea["estado"].get("terminado") and tarea["clave"] == clave_datos:
+                if "error" in tarea["estado"]:
+                    st.error("El entrenamiento falló. Detalle técnico:")
+                    st.code(tarea["estado"]["error"])
+                elif not tarea.get("copiado"):
+                    tarea["copiado"] = True
+                    st.session_state.update(**tarea["estado"]["resultado"], clave_nuevo=tarea["clave"])
 
             if st.session_state.get("clave_nuevo") == clave_datos and "modelo_nuevo" in st.session_state:
                 st.markdown("##### Validación sin fuga (días observados ocultos)")
