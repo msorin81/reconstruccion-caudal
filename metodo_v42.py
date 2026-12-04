@@ -195,6 +195,26 @@ def mascara_validacion(s, frac=0.10, semilla=2026):
     return m & s.obs
 
 
+def mascaras_parada_y_prueba(s, frac=0.10, semilla=2026):
+    """Dos grupos DISJUNTOS de días observados, en bloques de 1–3 días (~frac de los observados cada uno):
+    'parada' decide cuándo detener el entrenamiento (EarlyStopping) y 'prueba' solo mide el desempeño.
+    Los dos se ocultan en todas las entradas; la prueba no influye en ninguna decisión del entrenamiento
+    (mismo principio que la validación cruzada de la tesis: partición k para prueba, k+1 para parada)."""
+    rng = np.random.default_rng(semilla)
+    parada, prueba = np.zeros(s.n, bool), np.zeros(s.n, bool)
+    if len(s.idx_obs) == 0:
+        return parada, prueba
+    k = int(s.idx_obs[0])
+    while k <= s.idx_obs[-1]:
+        largo = int(rng.integers(1, 4)); u = rng.random()
+        if u < frac:
+            prueba[k:k + largo] = True
+        elif u < 2 * frac:
+            parada[k:k + largo] = True
+        k += largo
+    return parada & s.obs, prueba & s.obs
+
+
 def escaladores_desde_serie(s, ocultos=None):
     """Escaladores. El canal de caudal se ajusta solo con los días visibles (auditoría 29-nov-2026):
     los días ocultos no aportan al rango de normalización."""
@@ -236,30 +256,33 @@ def construir_secuencias_loo(s, idx, esc, ocultos_clim, ocultos=None, modo="t", 
 
 
 def entrenar_red(s, arq, epochs=200, batch_size=32, callbacks=(), semilla=42):
-    """Entrena la red v4.2 con los días observados. Devuelve (modelo, esc, oculto_val, historia)."""
+    """Entrena la red v4.2 con los días observados. Devuelve (modelo, esc, mascaras, historia), con
+    mascaras = {'parada', 'prueba', 'ocultos'}: los días de parada deciden el EarlyStopping, los de
+    prueba solo sirven para medir el desempeño, y 'ocultos' (ambos) se ocultan en todas las entradas."""
     import tensorflow as tf
     from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
-    val = mascara_validacion(s)
-    esc = escaladores_desde_serie(s, ocultos=val)       # sin el rango de los días de validación
-    s.fijar_climatologia(ocultos=val)                    # la climatología no usa los días de validación
-    i_tr = s.idx_obs[~val[s.idx_obs]]; i_val = s.idx_obs[val[s.idx_obs]]
+    parada, prueba = mascaras_parada_y_prueba(s)
+    ocultos = parada | prueba
+    esc = escaladores_desde_serie(s, ocultos=ocultos)   # sin el rango de los días ocultos
+    s.fijar_climatologia(ocultos=ocultos)                # la climatología no usa los días ocultos
+    i_tr = s.idx_obs[~ocultos[s.idx_obs]]; i_par = s.idx_obs[parada[s.idx_obs]]
     rng = np.random.default_rng(semilla); Xs, bs, ys = [], [], []
     for modo in MODOS:
-        X_, b_ = construir_secuencias_loo(s, i_tr, esc, val, ocultos=val, modo=modo, rng=rng)
+        X_, b_ = construir_secuencias_loo(s, i_tr, esc, ocultos, ocultos=ocultos, modo=modo, rng=rng)
         Xs.append(X_); bs.append(b_); ys.append(s.qlog[i_tr])
     X_tr, b_tr, yl = np.concatenate(Xs), np.concatenate(bs), np.concatenate(ys)
     sr = MinMaxScaler().fit((yl - b_tr).reshape(-1, 1))
     esc["sr_min"], esc["sr_scale"] = sr.min_, sr.scale_
     y_tr = sr.transform((yl - b_tr).reshape(-1, 1)).ravel()
-    X_v, b_v = construir_secuencias(s, i_val, esc, ocultos=val)
-    y_v = sr.transform((s.qlog[i_val] - b_v).reshape(-1, 1)).ravel()
+    X_v, b_v = construir_secuencias(s, i_par, esc, ocultos=ocultos)        # solo días de PARADA
+    y_v = sr.transform((s.qlog[i_par] - b_v).reshape(-1, 1)).ravel()
     tf.keras.backend.clear_session(); tf.keras.utils.set_random_seed(semilla)
     modelo = construir_red(arq)
     h = modelo.fit(X_tr, y_tr, epochs=epochs, batch_size=batch_size, validation_data=(X_v, y_v), verbose=0,
                    callbacks=[EarlyStopping(monitor="val_loss", patience=25, restore_best_weights=True),
                               ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=12, min_lr=1e-6)]
                    + list(callbacks))
-    return modelo, esc, val, h.history
+    return modelo, esc, dict(parada=parada, prueba=prueba, ocultos=ocultos), h.history
 
 
 def predecir_red(s, modelo, esc, idx, ocultos=None):

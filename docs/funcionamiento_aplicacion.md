@@ -104,7 +104,7 @@ Para una estación distinta de las tres de la tesis. Parámetros de la barra lat
 | Parámetro | Por defecto | Para qué sirve |
 |---|---|---|
 | Arquitectura de la red | CNN-BiLSTM | El tipo de red que se entrena (ver abajo). Siempre se combina 50/50 con los árboles |
-| Épocas máximas | 60 (20–150) | Límite de pasadas por los datos; el entrenamiento se detiene antes si la validación deja de mejorar |
+| Épocas máximas | 60 (20–150) | Límite de pasadas por los datos; el entrenamiento se detiene antes si el error en los días de parada temprana deja de mejorar |
 | Batch size | 64 | Muestras por paso; lotes grandes entrenan más rápido en la nube |
 | Umbral máximo de gap | 100 días | Largo máximo de los vacíos que se reconstruyen |
 
@@ -120,11 +120,11 @@ En la evaluación de la tesis las tres difieren en 0,02 NSE o menos en vacíos c
 
 **Qué hace al presionar «Entrenar modelo».**
 
-1. Oculta alrededor del 10 % de los días observados (bloques de 1 a 3 días) para la validación y el EarlyStopping.
+1. Separa dos grupos distintos de días observados, cada uno de alrededor del 10 % (bloques de 1 a 3 días): **parada temprana**, que decide cuándo detener el entrenamiento, y **prueba**, que solo mide el desempeño. Los dos se ocultan en todas las entradas.
 2. Entrena la red con el resto: el escalador del caudal y la climatología se ajustan solo con los días visibles, y el relleno de cada muestra usa la climatología sin su propio día.
-3. Entrena los árboles sin los días de validación (hiperparámetros fijos: 200 árboles, profundidad 4, tasa 0,05).
-4. Muestra la tabla de validación (ensamble, red sola y árboles) sobre los días ocultos.
-5. Reconstruye los vacíos con el ensamble.
+3. Entrena los árboles sin los días ocultos (hiperparámetros fijos: 200 árboles, profundidad 4, tasa 0,05).
+4. Muestra la tabla de validación (ensamble, red sola y árboles) sobre los días de **prueba**. Como esos días no intervienen en ninguna decisión del entrenamiento, la estimación no es optimista (mismo principio que la validación cruzada de la tesis).
+5. Ajusta los árboles con todos los días observados y reconstruye los vacíos con el ensamble.
 
 **Tiempo y aviso «Your app has been throttled».** Entrenar en la nube gratuita de Streamlit tarda varios minutos y puede activar ese aviso: la plataforma limita la CPU temporalmente. No es un error; el entrenamiento sigue, más lento. Para las tres estaciones de la tesis conviene el modelo preentrenado, y para entrenamientos largos, ejecutar la aplicación en un computador propio (`streamlit run app_reconstruccion.py`).
 

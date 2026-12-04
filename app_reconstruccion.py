@@ -582,14 +582,16 @@ Cuando selecciona *Entrenar nuevo modelo*, la herramienta ejecuta el mismo méto
 histórico por día del año, se completa el calendario diario y se calculan las
 variables de calendario y la lluvia acumulada.
 
-**2. Validación.** Se ocultan alrededor del 10 % de los días observados, en bloques de
-1 a 3 días. Esos días no se usan para entrenar y su caudal no entra en ninguna ventana.
+**2. Validación.** Se ocultan dos grupos distintos de días observados, cada uno de
+alrededor del 10 %, en bloques de 1 a 3 días: uno decide cuándo detener el entrenamiento
+(parada temprana) y el otro solo mide el desempeño (prueba). Ninguno se usa para
+entrenar y su caudal no entra en ninguna ventana.
 
 **3. Entrenamiento.** La red se entrena con los demás días observados, cada uno con
 tres tipos de ocultamiento (solo el día, un bloque de 2 a 23 días y días dispersos),
 para que aprenda a reconstruir vacíos de distinto largo.
 
-**4. Evaluación.** Se reconstruyen los días de validación y se calcula el NSE, el KGE y el
+**4. Evaluación.** Se reconstruyen los días de prueba y se calcula el NSE, el KGE y el
 MAE de la red, de los árboles y del ensamble. Es una estimación honesta del error.
 
 **5. Reconstrucción.** Se reconstruyen los vacíos internos de hasta {umbral_gap} días con el
@@ -897,21 +899,26 @@ with tab_reconstruccion:
                                  f"val_loss: {logs.get('val_loss', 0):.5f}",
                         )
 
-                model, esc, oculto_val, historia = M.entrenar_red(
+                model, esc, mascaras, historia = M.entrenar_red(
                     serie, arquitectura_nueva, epochs=epochs, batch_size=batch_size,
                     callbacks=[ProgressCallback()])
                 progress_bar.progress(1.0, text="Red entrenada. Calculando el componente de árboles...")
 
+                # Métricas SOLO en los días de prueba: separados de los de parada temprana y ocultos
+                # (junto con estos) en todas las entradas de la red y de los árboles.
                 hp_xgb = _HP_XGB_CAUCA
-                p_arb = M.prediccion_arboles(serie, hp_xgb, ocultos=oculto_val)
-                i_val = serie.idx_obs[oculto_val[serie.idx_obs]]
-                p_red_val, _ = M.predecir_red(serie, model, esc, i_val, ocultos=oculto_val)
-                dist_val = M.distancia_observado(serie, i_val, ocultos=oculto_val)
-                p_ens_val = M.combinar(p_red_val, p_arb[i_val], dist_val, "promedio")
+                ocultos = mascaras["ocultos"]
+                p_arb_val = M.prediccion_arboles(serie, hp_xgb, ocultos=ocultos)
+                i_val = serie.idx_obs[mascaras["prueba"][serie.idx_obs]]
+                p_red_val, _ = M.predecir_red(serie, model, esc, i_val, ocultos=ocultos)
+                dist_val = M.distancia_observado(serie, i_val, ocultos=ocultos)
+                p_ens_val = M.combinar(p_red_val, p_arb_val[i_val], dist_val, "promedio")
                 obs_val = serie.caudal[i_val]
+                progress_bar.progress(1.0, text="Ajustando los árboles con todos los días para la reconstrucción...")
+                p_arb = M.prediccion_arboles(serie, hp_xgb)          # reconstrucción: todos los observados
                 filas = []
                 for nombre, p in [("Ensamble 50/50 (modelo final)", p_ens_val), ("Red v4.2 sola", p_red_val),
-                                  ("Árboles sin fuga", p_arb[i_val])]:
+                                  ("Árboles sin fuga", p_arb_val[i_val])]:
                     m = M.metricas(obs_val, M.a_m3s(p))
                     filas.append({"Método": nombre, "NSE": m["NSE"], "KGE": m["KGE"],
                                   "MAE (m³/s)": m["MAE"], "Días": m["n"]})
@@ -923,14 +930,16 @@ with tab_reconstruccion:
             if st.session_state.get("clave_nuevo") == clave_datos and "modelo_nuevo" in st.session_state:
                 st.markdown("##### Validación sin fuga (días observados ocultos)")
                 st.dataframe(tabla_metricas(st.session_state["metricas_nuevo"]), use_container_width=True)
-                st.caption("Los días de validación (≈10 % de los observados, en bloques de 1 a 3 días) se "
-                           "ocultaron en todas las entradas; el modelo nunca vio su caudal.")
+                st.caption("Métricas sobre los días de prueba (≈10 % de los observados, en bloques de 1 a 3 "
+                           "días). Otro ≈10 %, distinto, decidió cuándo detener el entrenamiento. Ambos grupos "
+                           "se ocultaron en todas las entradas: ni el entrenamiento ni la parada usaron el "
+                           "caudal de los días de prueba.")
                 h = st.session_state["historia_nuevo"]
                 best = int(np.argmin(h["val_loss"])) + 1
                 fig_loss = go.Figure()
                 fig_loss.add_trace(go.Scatter(y=h["loss"], mode="lines", name="Entrenamiento",
                                               line=dict(color=COLOR_OBSERVED)))
-                fig_loss.add_trace(go.Scatter(y=h["val_loss"], mode="lines", name="Validación",
+                fig_loss.add_trace(go.Scatter(y=h["val_loss"], mode="lines", name="Parada temprana",
                                               line=dict(color=COLOR_RECONSTRUCTED)))
                 fig_loss.add_vline(x=best - 1, line_dash="dash", line_color="green", annotation_text=f"Mejor: {best}")
                 fig_loss.update_layout(title="Curva de entrenamiento", xaxis_title="Época",
